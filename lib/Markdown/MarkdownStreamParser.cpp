@@ -6,7 +6,7 @@
 #include <memory>
 #include <new>
 
-#include "md4c.h"
+#include "md4c/md4c.h"
 
 // ---------------------------------------------------------------------------
 // Frontmatter stripping
@@ -90,7 +90,6 @@ struct ParseContext {
   int strongDepth = 0;
   int emDepth = 0;
   int delDepth = 0;
-  int uDepth = 0;
 
   // Suppression (images, tables, raw HTML blocks)
   int suppressDepth = 0;
@@ -122,7 +121,7 @@ struct ParseContext {
     if (strongDepth > 0 || headingLevel > 0) bits |= MdStyle::Bold;
     if (emDepth > 0) bits |= MdStyle::Italic;
     if (delDepth > 0) bits |= MdStyle::Strike;
-    if (uDepth > 0) bits |= MdStyle::Underline;
+    // No MD_FLAG_UNDERLINE: it would repurpose _text_ from italic to underline (PRD 4.2 requires italic).
     return bits;
   }
 
@@ -589,13 +588,6 @@ static int cb_enter_span(MD_SPANTYPE type, void* /*detail*/, void* userdata) {
       ctx->delDepth++;
       break;
 
-    case MD_SPAN_U:
-      if (ctx->wordLen > 0 && ctx->suppressDepth == 0) {
-        ctx->flushWordKeepAttach(true);
-      }
-      ctx->uDepth++;
-      break;
-
     case MD_SPAN_IMG:
       ctx->suppressDepth++;
       break;
@@ -633,13 +625,6 @@ static int cb_leave_span(MD_SPANTYPE type, void* /*detail*/, void* userdata) {
         ctx->flushWordKeepAttach(true);
       }
       if (ctx->delDepth > 0) ctx->delDepth--;
-      break;
-
-    case MD_SPAN_U:
-      if (ctx->wordLen > 0 && ctx->suppressDepth == 0) {
-        ctx->flushWordKeepAttach(true);
-      }
-      if (ctx->uDepth > 0) ctx->uDepth--;
       break;
 
     case MD_SPAN_IMG:

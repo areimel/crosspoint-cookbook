@@ -79,7 +79,13 @@ void MarkdownLayoutSink::addLineToPage(std::shared_ptr<TextBlock> line) {
   }
 
   const int16_t xOffset = line->getBlockStyle().leftInset();
-  currentPage->elements.push_back(std::make_shared<PageLine>(line, xOffset, currentPageNextY));
+  auto pageLine = std::shared_ptr<PageLine>(new (std::nothrow) PageLine(line, xOffset, currentPageNextY));
+  if (!pageLine) {
+    LOG_ERR("MLS", "OOM: PageLine");
+    hasFailed = true;
+    return;
+  }
+  currentPage->elements.push_back(std::move(pageLine));
   currentPageNextY += static_cast<int16_t>(lineHeight);
 }
 

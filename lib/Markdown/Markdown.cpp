@@ -1,6 +1,7 @@
 #include "Markdown.h"
 
 #include <FsHelpers.h>
+#include <HalStorage.h>
 #include <JpegToBmpConverter.h>
 #include <Logging.h>
 
@@ -131,8 +132,9 @@ bool Markdown::generateCoverBmp() const {
     }
     uint8_t buffer[1024];
     while (src.available()) {
-      size_t bytesRead = src.read(buffer, sizeof(buffer));
-      dst.write(buffer, bytesRead);
+      int bytesRead = src.read(buffer, sizeof(buffer));
+      if (bytesRead <= 0) break;
+      dst.write(buffer, static_cast<size_t>(bytesRead));
     }
     LOG_DBG("MD", "Copied BMP cover to cache");
     return true;

@@ -16,6 +16,9 @@ class MarkdownPagesCache {
   // almost certainly changed Page serialization -> bump this too (see CLAUDE.md).
   static constexpr uint8_t MD_CACHE_VERSION = 1;
 
+  // Number of bytes read from the source file for the CRC32 integrity check.
+  static constexpr size_t CRC_WINDOW = 1024;
+
   struct CacheKey {
     int32_t fontId;
     float lineCompression;
@@ -25,7 +28,7 @@ class MarkdownPagesCache {
     uint16_t viewportHeight;
     uint8_t screenMargin;
     uint32_t sourceSize;
-    uint32_t sourceCrc32;  // CRC32 of first min(1024, size) bytes
+    uint32_t sourceCrc32;  // CRC32 of first min(CRC_WINDOW, sourceSize) bytes
   };
 
   explicit MarkdownPagesCache(const std::string& cacheDir);  // file path = cacheDir + "/pages.bin"
