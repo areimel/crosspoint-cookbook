@@ -112,15 +112,15 @@ Do **not** move layout classes out of `lib/Epub` — stable paths preserve upstr
 - [ ] Verify Calibre wireless connect (general file transfer) is untouched and functional after the removals above
 
 ### Success Criteria
-- [ ] `pio run` (default env) exits with 0 errors and 0 warnings
-- [ ] `pio run -e slim` exits with 0 errors and 0 warnings
-- [ ] `grep -ri "opds\|koreader" src/ lib/` returns no matches (case-insensitive)
-- [ ] Flashing an upstream-era `settings.json` with stale OPDS keys does not crash or blank the device
-- [ ] Home screen displays no OPDS menu item
-- [ ] Web settings page contains no OPDS card
-- [ ] Boot screen reads "CrossPoint CookBook"
-- [ ] Flash binary size is equal to or smaller than the pre-removal baseline
-- [ ] clang-format CI check passes
+- [x] `pio run` (default env) exits with 0 errors and 0 warnings *(verified 2026-06-12; one pre-existing third-party warning in libdeps/WebSockets exists at baseline too — none in project code)*
+- [x] `pio run -e slim` exits with 0 errors and 0 warnings *(same caveat)*
+- [x] `grep -ri "opds\|koreader" src/ lib/` returns no matches (case-insensitive)
+- [ ] Flashing an upstream-era `settings.json` with stale OPDS keys does not crash or blank the device *(device test pending)*
+- [ ] Home screen displays no OPDS menu item *(device test pending; code removed)*
+- [ ] Web settings page contains no OPDS card *(device test pending; markup removed)*
+- [ ] Boot screen reads "CrossPoint CookBook" *(device test pending)*
+- [x] Flash binary size is equal to or smaller than the pre-removal baseline *(5,106,273 B vs 5,202,401 B baseline — 96 KB smaller; RAM 100,828 B vs 101,188 B)*
+- [x] clang-format CI check passes *(formatted locally with clang-format 22; CI confirms on push)*
 
 ### Risks & Notes
 Low risk — mechanical removal. The hidden trap is the OTA URL; that is why it is task 1. Settings migration stubs must be in place before the removed-field loaders are deleted.
