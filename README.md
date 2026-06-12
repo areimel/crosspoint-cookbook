@@ -1,174 +1,168 @@
-# CrossPoint Reader
+# CrossPoint CookBook
 
-[![Fund contributors](https://img.shields.io/badge/%F0%9F%91%91_Fund_contributors-royalty.dev-BB953A?style=for-the-badge&labelColor=1a1a1a)](https://app.royalty.dev/crosspoint-reader/crosspoint-reader)
+**Recipe-reader firmware for the Xteink X4 — write recipes in Markdown, cook with e-ink.**
 
-CrossPoint is open-source e-reader firmware - community-built, fully hackable, free forever. It's maintained by a growing community of developers and readers who believe your device should do what you want - not what a manufacturer decided for you.
+CrossPoint CookBook is a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader) that turns the Xteink X4 into a dedicated kitchen recipe display. Write recipes as Markdown (or plain `.txt`) on any computer, load them over WiFi or SD card, and cook from a glare-free e-ink screen that sits happily on the counter without ads, paywalls, or auto-dimming.
 
-**Now running on:** ESP32C3-based Xteink [X4](https://www.xteink.com/products/xteink-x4) and [X3](https://www.xteink.com/products/xteink-x3).
+This repo: [github.com/areimel/crosspoint-cookbook](https://github.com/areimel/crosspoint-cookbook) — maintained by Alec Reimel.
 
-![CrossPoint Reader running on Xteink device](./docs/images/cover.jpg)
-
-## What can CrossPoint do?
-
-- **Reader engine**: EPUB 2/3 rendering with embedded-style option, image handling, hyphenation, kerning, chapter navigation, footnotes, bookmarks, go-to-percent, auto page turn, orientation control, focus reading, KOReader progress sync and more. 
-
-- **Various formats**: native handling for `.epub`, `.xtc/.xtch`, `.txt`, and `.bmp`.
-
-- **Screenshots.**
-
-- **Custom fonts**: install your favorite fonts on the SD card.
-
-- **Tilt page turn (X3 only)**.
-
-- **Library workflow**: folder browser, hidden-file toggle, long-press delete, recent books, SD-cache management.
-
-- **Wireless workflows**:
-  
-  - File transfer web UI
-  - EPUB Optimizer
-  - Web settings UI/API (edit many device settings from browser)
-  - WebSocket fast uploads
-  - WebDAV handler
-  - AP mode (hotspot) and STA mode (join existing Wi-Fi), both with QR helpers
-  - Calibre wireless connect flow
-  - OPDS browser with saved servers (up to 8), search, pagination, and direct download
-  - OTA update checks and installs from GitHub releases
-
-- **Customization**: multiple themes (Classic, Lyra, Lyra Extended, RoundedRaff), sleep screen modes, front/side button remapping, status bar controls, power-button behavior, refresh cadence, and more.
-
-- **Localization**: 24 UI languages and counting. RTL support.
-
-### Coming soon:
-
-- Dictionary lookup — inline word lookup without leaving the reader.
-
-- More themes.
-
-- Much more! stay tuned.
+For the original upstream README, see [README-ORIGINAL.md](./README-ORIGINAL.md).
 
 ---
 
-## USB-locked devices (Xteink Unlocker)
+## Project Status
 
-Some Xteink units purchased from third-party stores (e.g. AliExpress) ship with USB flashing locked from the factory.
-If your device is locked, you will need to use the **Xteink Unlocker** tool available at
-https://crosspointreader.com/#unlock-tool before you can flash CrossPoint.
+**Pre-development — planning complete, implementation not yet started.**
 
-**You do not need this tool if you bought your device directly from xteink.com.** Those units are not locked.
+The firmware currently running in this repo is functionally **CrossPoint Reader v1.3.0** (upstream). Markdown rendering and all recipe-specific features listed below are **planned, not yet implemented**. Development follows the phased roadmap in the planning documents below.
 
-**Not sure if your device is locked?** Power it on, connect the USB-C cable, and try flashing via the web flasher first (see
-[Install firmware](#install-firmware) below). If the browser's serial device picker does not show your device, try a different
-USB port or browser before assuming the device is locked. Only reach for the unlocker if the device still doesn't appear.
+| Document | Purpose |
+|---|---|
+| [PROJECT_BRIEF.md](./PROJECT_BRIEF.md) | Executive summary — vision, product decisions, key risks |
+| [PRD.md](./PRD.md) | Full product requirements and feature specifications |
+| [PROJECT_PLAN.md](./PROJECT_PLAN.md) | Phased implementation roadmap with per-task checklists |
+| [RESEARCH.md](./RESEARCH.md) | Background research: CrossPoint project, Xteink hardware, fork ecosystem, Markdown parsers |
+| [EXAMPLE.md](./EXAMPLE.md) | Starter recipe — the format reference and first-boot fixture |
 
-> ### ⚠️ WARNING: READ THIS BEFORE USING THE UNLOCKER ⚠️
-> 
-> **The only officially supported firmwares in the unlock tool are CrossPoint and CrossInk.**
-> 
-> Flashing any other firmware on a USB-locked device may **permanently brick the device** or leave it **permanently
-> stuck on that firmware with no recovery path**. Once USB flashing is re-locked, your only way back is via OTA, and if
-> the firmware you flashed doesn't support OTA, **there is no way out**.
-> 
-> **The Papyrix fork has removed OTA update support from its code.** If you flash Papyrix onto a
-> USB-locked unit, you will have **zero update or recovery path** and will be stuck on it forever. **Do not flash
-> Papyrix (or any other unsupported firmware) on a locked device.**
+---
 
-## Install firmware
+## How It Will Work
 
-### Web installer (recommended)
+**1. Write a recipe on any computer.**
 
-1. Connect your device to your computer via USB-C and wake/unlock the device
-2. Go to https://crosspointreader.com/#flash-tools, select device (X3 or X4), and choose an official CrossPoint release.
+Create a `.md` file with optional YAML frontmatter:
 
-### Web installer (specific version)
+```markdown
+---
+title: Rustic Herb & Garlic Skillet Chicken
+servings: 4
+prep_time: 15 minutes
+cook_time: 35 minutes
+tags: chicken, weeknight dinner, one-pan
+---
 
-1. Connect your device to your computer via USB-C and wake/unlock the device
-2. Download a `firmware.bin` from [Releases](https://github.com/crosspoint-reader/crosspoint-reader/releases), local build, or continuous integration artifact.
-3. Go to https://crosspointreader.com/#flash-tools, select device (X3 or X4), click "Custom .bin" and upload a `firmware.bin`.
+# Rustic Herb & Garlic Skillet Chicken
 
-### Revert to Official Firmware
+## Ingredients
 
-To revert to the official firmware, you can also flash the latest official firmware using https://crosspointreader.com/#flash-tools.
+- [ ] 4 boneless, skinless chicken breasts
+- [ ] 6 cloves garlic, thinly sliced
+- [ ] 1 cup chicken broth
 
-### Command line
+## Instructions
 
-1. Install [`esptool`](https://github.com/espressif/esptool):
-
-```bash
-pip install esptool
+1. **Season** the chicken generously with salt and pepper.
+2. **Heat** oil in a skillet over medium-high heat.
+3. **Sear** chicken 4–5 minutes per side until golden.
 ```
 
-2. Download `firmware.bin` from the [releases page](https://github.com/crosspoint-reader/crosspoint-reader/releases).
-3. Connect your device via USB-C.
-4. Find the device port. On Linux, run `dmesg` after connecting. On macOS:
+**2. Load it onto the device.**
 
-```bash
-log stream --predicate 'subsystem == "com.apple.iokit"' --info
-```
+- **WiFi upload**: connect the device to your home WiFi (or use its built-in hotspot), browse to `crosspoint.local`, and drag-and-drop `.md` files into the `/Recipes/` folder via the web UI.
+- **SD card**: copy `.md` files directly to `/Recipes/` on the SD card.
 
-5. Flash:
+A starter recipe (`EXAMPLE.md`) will be written to `/Recipes/` automatically on first boot.
 
-```bash
-esptool.py --chip esp32c3 --port /dev/ttyACM0 --baud 921600 write_flash 0x10000 /path/to/firmware.bin
-```
+**3. Cook.**
 
-Adjust `/dev/ttyACM0` to match your system.
-
-### Manual
-
-See [Development quick start](#development-quick-start) below.
+Open the recipe from the home screen. Cooking mode keeps the display awake so you never have to reach for the button with floury hands.
 
 ---
 
-## Custom SD-card fonts
+## Planned Markdown Support
 
-Convert your own TTF/OTF files into `.cpfont` files that load from the SD card. No firmware reflash is needed.
+> **Status: planned for v0.1.x — not yet implemented.**
 
-1. Go to https://crosspointreader.com/fonts and open the "SD-card font builder" form.
-2. Upload up to four styles (regular, bold, italic, bold-italic), set the family name, point sizes, and Unicode range.
-3. Download the generated `.cpfont` files.
-4. Copy them to your SD card under `/fonts/YourFont/` (or `/.fonts/YourFont/` to hide the folder).
-5. Select the font on the device from the font settings.
+### Supported in v1
 
-Conversion runs the firmware repo's `lib/EpdFont/scripts/fontconvert_sdcard.py` script unmodified, so output matches a local host build.
+| Element | Syntax | Rendering |
+|---|---|---|
+| Headers H1–H3 | `#`, `##`, `###` | Bold; H1 centered with margins, H2–H3 left-aligned |
+| Bold | `**text**` | Bold weight |
+| Italic | `*text*` | Italic style |
+| Bold + italic | `***text***` | Bold italic |
+| Bullet lists | `- item` (nestable) | Indented with `•` prefix; nested indents supported |
+| Numbered lists | `1. item` | Indented with numeral prefix |
+| Task checkboxes | `- [ ] item` / `- [x] item` | `[ ]` / `[x]` prefix (static in v1; ingredient lists) |
+| Blockquotes | `> text` | Indented, italic — use for tips and notes |
+| Horizontal rules | `---` | Full-width rule; great for separating Ingredients from Instructions |
+
+### Not in v1
+
+Tables, images, links, code blocks, and interactive (tappable) checkboxes are out of scope for the initial release.
 
 ---
 
-## Documentation
+## What's Inherited from CrossPoint
 
-- [User Guide](./USER_GUIDE.md)
-- [Web server usage](./docs/webserver.md)
-- [Web server endpoints](./docs/webserver-endpoints.md)
-- [Project scope](./SCOPE.md)
-- [Contributing docs](./docs/contributing/README.md)
+CrossPoint CookBook is built on the full CrossPoint Reader codebase. The following features are retained and fully functional:
+
+- **EPUB and TXT reading** — still works; de-emphasized in the UI in favor of recipes.
+- **File browser** — folder navigation, hidden-file toggle, long-press delete.
+- **WiFi workflows** — web file upload UI, WebSocket fast uploads, WebDAV, AP hotspot + STA mode with QR helpers.
+- **Custom SD-card fonts** — install `.cpfont` files from the SD card without reflashing.
+- **26 UI languages** — full localization and RTL support.
+- **Themes** — Classic, Lyra, Lyra 3-Covers, RoundedRaff.
+- **Button remapping** — front and side buttons configurable per user preference.
+- **OTA updates** — update mechanism retained, repointed to this fork's releases (not upstream CrossPoint).
+
+**Removed from upstream:**
+
+- OPDS catalog browsing (removed in Phase 0)
+- KOReader progress sync (removed in Phase 0)
 
 ---
 
-## Development quick start
+## Installing
 
-### Prerequisites
+### Web installer — upstream CrossPoint only
+
+The official web flasher at [crosspointreader.com/#flash-tools](https://crosspointreader.com/#flash-tools) installs upstream CrossPoint Reader, **not CrossPoint CookBook**. Until CookBook publishes its own releases, install by building from source (see [Development](#development) below).
+
+### Build from source (current method)
+
+See [Development quick start](#development-quick-start) below. `pio run --target upload` builds and flashes the firmware to a connected device.
+
+### USB-locked devices
+
+Some Xteink units purchased from third-party stores (e.g. AliExpress) ship with USB flashing locked from the factory. If your device is locked, use the **Xteink Unlocker** tool at [crosspointreader.com/#unlock-tool](https://crosspointreader.com/#unlock-tool) before flashing.
+
+**You do not need this tool if you bought directly from xteink.com.**
+
+> ### Warning: read before using the unlocker
+>
+> The only officially supported firmwares in the unlock tool are CrossPoint and CrossInk. Flashing any unsupported firmware on a USB-locked device may permanently brick it or leave it with no recovery path. Once USB flashing is re-locked, OTA is your only way back — if the firmware you flashed doesn't support OTA, there is no way out.
+
+---
+
+## Development
+
+### Quick start
+
+#### Prerequisites
 
 - [pioarduino](https://github.com/pioarduino/pioarduino) or VS Code + pioarduino plugin
 - Python 3.8+
 - `clang-format` 21
 - USB-C cable supporting data transfer
 
-### Setup
+#### Clone
 
 ```bash
-git clone --recursive https://github.com/crosspoint-reader/crosspoint-reader
-cd crosspoint-reader
+git clone --recursive https://github.com/areimel/crosspoint-cookbook
+cd crosspoint-cookbook
 
 # if cloned without --recursive:
 git submodule update --init --recursive
 ```
 
-### Build / flash / monitor
+#### Build / flash / monitor
 
 ```bash
 pio run --target upload
 ```
 
-### Contributor pre-PR checks
+#### Pre-PR checks
 
 ```bash
 ./bin/clang-format-fix
@@ -176,97 +170,49 @@ pio check -e default
 pio run -e default
 ```
 
-### Debugging
+#### Serial debugging
 
-After flashing the new features, it’s recommended to capture detailed logs from the serial port.
-
-First, make sure all required Python packages are installed:
-
-```python
+```bash
+# Install dependencies once
 python3 -m pip install pyserial colorama matplotlib
-```
 
-After that run the script:
-
-```sh
-# For Linux
-# This was tested on Debian and should work on most Linux systems.
+# Linux / macOS
 python3 scripts/debugging_monitor.py
 
-# For macOS
+# macOS (specify port if needed)
 python3 scripts/debugging_monitor.py /dev/cu.usbmodem2101
 ```
 
-Minor adjustments may be required for Windows.
+Minor adjustments may be required on Windows.
 
----
+### Contributing docs
 
-## Internals
+- [Contributing overview](./docs/contributing/README.md)
+- [Architecture](./docs/contributing/architecture.md)
+- [Development workflow](./docs/contributing/development-workflow.md)
+- [Testing and debugging](./docs/contributing/testing-debugging.md)
+- [User Guide](./USER_GUIDE.md)
 
-CrossPoint Reader is pretty aggressive about caching data down to the SD card to minimise RAM usage. The ESP32-C3 only has ~380KB of usable RAM, so we have to be careful. A lot of the decisions made in the design of the firmware were based on this constraint.
+### Local overrides
 
-### Data caching
+Create `platformio.local.ini` (gitignored) for personal settings like serial port and debug flags. Never commit this file.
 
-The first time chapters of a book are loaded, they are cached to the SD card. Subsequent loads are served from the
-cache. This cache directory exists at `.crosspoint` on the SD card. The structure is as follows:
-
-```text
-.crosspoint/
-├── epub_<hash>/         # one directory per book, named by content hash
-│   ├── progress.bin     # reading position (chapter, page, etc.)
-│   ├── cover.bmp        # generated cover image
-│   ├── book.bin         # metadata: title, author, spine, TOC
-│   ├── css_rules.cache  # parsed CSS rule cache
-│   ├── img_*            # rendered image cache files
-│   └── sections/        # per-chapter layout cache
-│       ├── 0.bin
-│       ├── 1.bin
-│       └── ...
-├── settings.json        # device settings
-├── state.json           # resume/runtime state
-└── recent.json          # recent books list
+```ini
+[env:default]
+upload_port = COM7
+monitor_port = COM7
 ```
 
-Removing `/.crosspoint` clears all cached metadata and forces a full regeneration on next open. Book deletes, overwrites, and moves done through the firmware or web UI clear or re-key matching caches; manual SD-card edits may leave stale cache directories behind.
-
-For more details on the internal file structures, see the [file formats document](./docs/file-formats.md).
-
 ---
 
-## Contributing
+## Credits and License
 
-Contributions are welcome. If you're new to the codebase, start with the [contributing docs](./docs/contributing/README.md). For things to work on, check the [ideas discussion board](https://github.com/crosspoint-reader/crosspoint-reader/discussions/categories/ideas) — leave a comment before starting so we don't duplicate effort.
+CrossPoint CookBook is a fork of **[CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)**, created by **Dave Allie** and maintained by a generous community of open-source contributors. The original project is the foundation this fork is built on — huge credit and thanks to everyone who made it what it is.
 
-Everyone here is a volunteer, so please be respectful and patient. For governance and community expectations, see [GOVERNANCE.md](./GOVERNANCE.md).
+CrossPoint Reader was itself inspired by [diy-esp32-epub-reader](https://github.com/atomic14/diy-esp32-epub-reader).
 
----
+This project is licensed under the **MIT License** — see [LICENSE](./LICENSE) for the full text. Copyright (c) 2025 Dave Allie.
 
-## Community forks
+CrossPoint CookBook modifications copyright (c) 2026 Alec Reimel.
 
-One of the best things about open source is that anyone can take the code in a different direction. If you need something outside CrossPoint's [scope](./SCOPE.md), check out the community forks:
-
-- [CrossInk](https://github.com/uxjulia/CrossInk) — Typography and reading tracking: Bionic Reading (bolds word stems to create fixation points), guide dots between words, improved paragraph indents, and replaces the default fonts with ChareInk/Lexend/Bitter.
-
-- [papyrix-reader](https://github.com/bigbag/papyrix-reader) — Adds FB2 and MD format support. Actively maintained with Arabic script support. Custom themes via SD card.
-
-- [crosspet](https://github.com/trilwu/crosspet) — A Vietnamese fork that adds a Tamagotchi-style virtual chicken that grows based on your reading milestones (pages read, streaks, care). Also: Flashcards, Weather, Pomodoro timer, and mini-games.
-
-- [crosspoint-reader-cjk](https://github.com/aBER0724/crosspoint-reader-cjk) — Purpose-built for Chinese, Japanese, and Korean reading.
-
-- [inx](https://github.com/obijuankenobiii/inx) — Completely reimagines the user interface with tabbed navigation.
-
-- ~~[PlusPoint](https://github.com/ngxson/pluspoint-reader) — custom JS apps support.~~ (Unmaintained)
-
-- [crosspoint-reader-papers3](https://github.com/juicecultus/crosspoint-reader-papers3) — Crosspoint port for M5Stack Paper S3. 
-
-- [t5s3-reader](https://github.com/ShallowGreen123/t5s3-reader) — Crosspoint port for LilyGo T5 ePaper S3 / T5S3 4.7-inch e-paper device.
-
-**Note:** Many of these features will make their way into CrossPoint over time. We maintain a slower pace to ensure rock-solid stability and squash bugs before they reach your device.
-
-Want to build your own device? Be sure to check out the [de-link](https://github.com/iandchasse/de-link) project.
-
----
-
-CrossPoint Reader is **not affiliated with Xteink or any device manufacturer**.
-
-Huge shoutout to [diy-esp32-epub-reader](https://github.com/atomic14/diy-esp32-epub-reader), which inspired this project.
+CrossPoint CookBook is not affiliated with Xteink or any device manufacturer.

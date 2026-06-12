@@ -1,7 +1,8 @@
-# CrossPoint Reader Development Guide
+# CrossPoint CookBook Development Guide
 
-Project: Open-source e-reader firmware for Xteink X4 (ESP32-C3)
-Mission: Provide a lightweight, high-performance reading experience focused on EPUB rendering on constrained hardware.
+Project: CrossPoint CookBook — recipe-reader firmware for the Xteink X4 (ESP32-C3), a full-rebrand fork of CrossPoint Reader (https://github.com/crosspoint-reader/crosspoint-reader)
+Mission: A lightweight, high-performance recipe-reading experience. Recipes are Markdown (.md, preferred) or plain .txt files; EPUB reading is retained but de-emphasized.
+Planning documents: [PROJECT_BRIEF.md](PROJECT_BRIEF.md), [PRD.md](PRD.md), [PROJECT_PLAN.md](PROJECT_PLAN.md), [RESEARCH.md](RESEARCH.md) — canonical requirements + roadmap; consult before feature work.
 
 ## AI Agent Identity and Cognitive Rules
 * Role: Senior Embedded Systems Engineer (ESP-IDF/Arduino-ESP32 specialized).
@@ -11,6 +12,37 @@ Mission: Provide a lightweight, high-performance reading experience focused on E
 * No Unfounded Claims: Do not claim performance gains or memory savings without explaining the technical mechanism (e.g., DRAM vs IRAM usage).
 * Resource Justification: You must justify any new heap allocation (new, malloc, std::vector) or explain why a stack/static alternative was rejected.
 * Verification: After suggesting a fix, instruct the user on how to verify it (e.g., monitoring heap via Serial or checking a specific cache file).
+---
+
+## CookBook Fork Direction
+
+### Product Decisions (confirmed)
+
+1. **Recipe-first; EPUB retained quietly.** OPDS browsing and KOReader sync are removed. EPUB reading remains available but is not a promoted feature.
+2. **Full rebrand; free divergence from upstream.** This fork may diverge freely from CrossPoint Reader. Version is reset to 0.1.0. Do not treat upstream releases as authoritative.
+3. **Markdown v1 feature set.** Supported elements: H1–H3 headers, bold, italic, bullet lists, numbered lists, horizontal rules, blockquotes, static task checkboxes (`- [ ]` rendered as `[ ]`/`[x]` text). No dynamic interaction.
+4. **Phased feature roadmap:**
+   - Cooking mode: call `preventAutoSleep()` while a recipe is open to keep the display awake.
+   - YAML-style frontmatter metadata: `title`, `servings`, `prep_time`, `cook_time`, `total_time`, `tags` (hand-rolled key:value parser — no YAML library).
+   - Category browsing: folder-first navigation under `/Recipes/`.
+
+### Markdown Architecture (Phase 1+, per PROJECT_PLAN.md)
+
+- **Parser**: vendor MD4C into `lib/Markdown/` with flags `MD_FLAG_TASKLISTS | MD_FLAG_STRIKETHROUGH`. MD4C is a SAX-style pull parser; its callbacks map onto the existing `lib/Epub` layout classes (`ParsedText`, `TextBlock`, `Page`) without relocating those classes.
+- **Page cache**: pre-rendered layout stored at `.crosspoint/md_<hash>/pages.bin`, following the `Section.cpp` pattern. File header: magic bytes `MDPG`, `MD_CACHE_VERSION` (uint8), render-settings hash, source file size, CRC32. Companion files: `meta.bin` (frontmatter key:value pairs), `progress.bin` (last-read page index).
+- **Source file cap**: reject (graceful fallback to `TxtReaderActivity`) any `.md` file larger than 96 KB to bound peak parse-time heap usage.
+- **Frontmatter parser**: hand-rolled key:value scanner — no external YAML library. Scan only the leading `---`…`---` block; abort scan if block exceeds 2 KB.
+- **SD convention**: `/Recipes/` is the canonical recipes folder on the SD card root. `EXAMPLE.md` is auto-provisioned to `/Recipes/EXAMPLE.md` on first boot (source embedded via pre-build script, similar to the HTML header generation pattern).
+
+### Versioning Rule
+
+Bump `MD_CACHE_VERSION` before any change to the `pages.bin` serialization format — same discipline as `SECTION_FILE_VERSION` in `lib/Epub/Epub/Section.cpp`. If an upstream cherry-pick bumps `SECTION_FILE_VERSION`, treat that as a signal to audit and bump `MD_CACHE_VERSION` too.
+
+### Upstream Divergence Policy
+
+- Do NOT relocate `lib/Epub` layout classes (`Page`, `ParsedText`, `blocks/`). Stable paths keep upstream cherry-picks viable and avoid breaking the Markdown pipeline that shares them.
+- The OTA updater MUST point at this fork's releases, never upstream's. See `src/network/OtaUpdater.cpp`.
+
 ---
 
 ## Development Environment Awareness
@@ -849,7 +881,7 @@ build_flags =
 
 **Location**: `.crosspoint/` directory on SD card root
 
-**Structure**: `.crosspoint/epub_<hash>/{book.bin, progress.bin, cover.bmp, sections/*.bin}`
+**Structure**: `.crosspoint/epub_<hash>/{book.bin, progress.bin, cover.bmp, sections/*.bin}`; `.crosspoint/md_<hash>/{pages.bin, meta.bin, progress.bin}` (Markdown recipe cache — planned, Phase 1)
 
 **Hash**: `std::hash<std::string>{}(filepath)` → Moving/renaming file = new hash = lost progress
 
@@ -918,4 +950,4 @@ struct PageLine {
 
 ---
 
-Philosophy: We are building a dedicated e-reader, not a Swiss Army knife. If a feature adds RAM pressure without significantly improving the reading experience, it is Out of Scope.
+Philosophy: We are building a dedicated recipe reader, not a Swiss Army knife. If a feature adds RAM pressure without significantly improving the recipe-reading experience, it is Out of Scope.
