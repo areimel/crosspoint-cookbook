@@ -3,6 +3,8 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <memory>
+#include <new>
 
 #include "md4c.h"
 
@@ -127,6 +129,7 @@ struct ParseContext {
   void flushWord() {
     if (wordLen == 0 || suppressDepth > 0) {
       wordLen = 0;
+      wordPendingAttach = false; // separator flush: next word is not attached
       return;
     }
     if (!blockOpen) {
@@ -275,7 +278,7 @@ struct NamedEntity {
   uint32_t codepoint;
 };
 
-static const NamedEntity kNamedEntities[] = {
+static constexpr NamedEntity kNamedEntities[] = {
     {"amp", '&'},
     {"lt", '<'},
     {"gt", '>'},
@@ -283,7 +286,7 @@ static const NamedEntity kNamedEntities[] = {
     {"apos", '\''},
     {"nbsp", 0xA0},
 };
-static const int kNamedEntityCount = (int)(sizeof(kNamedEntities) / sizeof(kNamedEntities[0]));
+static constexpr int kNamedEntityCount = (int)(sizeof(kNamedEntities) / sizeof(kNamedEntities[0]));
 
 // Returns true if entity decoded, writing UTF-8 to buf (max 4 bytes + NUL) and setting len.
 // text is the raw entity including & and ; e.g. "&amp;" or "&#233;" or "&#x41;"
@@ -364,8 +367,10 @@ static int cb_enter_block(MD_BLOCKTYPE type, void* detail, void* userdata) {
         ctx->flushWord();
         // Leave blockOpen=true; the LI leave callback will close it.
       }
-      if (ctx->listSize < MAX_LIST_DEPTH) {
-        ListLevel& lv = ctx->listStack[ctx->listSize];
+      // Always write to the clamped slot so depth >MAX_LIST_DEPTH never reads stale state.
+      {
+        uint8_t slot = ctx->listSize < MAX_LIST_DEPTH ? ctx->listSize : MAX_LIST_DEPTH - 1;
+        ListLevel& lv = ctx->listStack[slot];
         lv.ordered = false;
         lv.nextOrdinal = 1;
         lv.tight = (d->is_tight != 0);
@@ -382,8 +387,10 @@ static int cb_enter_block(MD_BLOCKTYPE type, void* detail, void* userdata) {
         ctx->openSynthesizedLiBlock();
         ctx->flushWord();
       }
-      if (ctx->listSize < MAX_LIST_DEPTH) {
-        ListLevel& lv = ctx->listStack[ctx->listSize];
+      // Always write to the clamped slot so depth >MAX_LIST_DEPTH never reads stale state.
+      {
+        uint8_t slot = ctx->listSize < MAX_LIST_DEPTH ? ctx->listSize : MAX_LIST_DEPTH - 1;
+        ListLevel& lv = ctx->listStack[slot];
         lv.ordered = true;
         lv.nextOrdinal = d->start;
         lv.tight = (d->is_tight != 0);
@@ -728,7 +735,13 @@ static int cb_text(MD_TEXTTYPE type, const MD_CHAR* text, MD_SIZE size, void* us
 // ---------------------------------------------------------------------------
 
 bool MarkdownStreamParser::parse(const char* text, size_t size, MarkdownContentSink& sink) {
-  ParseContext ctx;
+  // ParseContext is ~341 bytes — too large for the ESP32-C3 task stack (256-byte local rule).
+  // Allocate on the heap using nothrow new; Memory.h is host-clean (no Arduino headers).
+  std::unique_ptr<ParseContext> ctxPtr(new (std::nothrow) ParseContext());
+  if (!ctxPtr) {
+    return false; // OOM — caller handles graceful fallback
+  }
+  ParseContext& ctx = *ctxPtr;
   ctx.sink = &sink;
 
   MD_PARSER parser = {};

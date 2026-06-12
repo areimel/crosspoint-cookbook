@@ -292,9 +292,8 @@ TEST(MarkdownParser, MidWordSpans) {
   EXPECT_EQ(wordEvts[0], "W ab -");
   // Second: cd, bold, attached
   EXPECT_EQ(wordEvts[1], "W cd ba");
-  // Third: ef, attached (may or may not be bold depending on when span closes)
-  EXPECT_EQ(wordEvts[2].find("W ef"), 0u);
-  EXPECT_NE(wordEvts[2].find("a"), std::string::npos) << "ef should be attached: " << wordEvts[2];
+  // Third: ef, not bold (span closed before this fragment), attached to cd
+  EXPECT_EQ(wordEvts[2], "W ef a");
 }
 
 // ---------------------------------------------------------------------------
@@ -635,4 +634,119 @@ TEST(MarkdownParser, LazyContinuation) {
   }
   EXPECT_TRUE(foundItem);
   EXPECT_TRUE(foundContinued);
+}
+
+// ---------------------------------------------------------------------------
+// Test 23: List depth >8 clamping (BUG 2 regression)
+// ---------------------------------------------------------------------------
+TEST(MarkdownParser, ListDepthClamp) {
+  // Build a 9-level nested unordered list.
+  // Each level adds two spaces of indentation.
+  const char* md =
+      "- l1\n"
+      "  - l2\n"
+      "    - l3\n"
+      "      - l4\n"
+      "        - l5\n"
+      "          - l6\n"
+      "            - l7\n"
+      "              - l8\n"
+      "                - l9\n";
+
+  auto evts = parse(md);
+
+  // Must have at least one event — parser must not crash.
+  ASSERT_FALSE(evts.empty()) << "Parser should produce output for deeply nested list";
+
+  // Find the deepest list item (the one with the highest depth= value).
+  int maxDepth = 0;
+  std::string deepestEvent;
+  for (auto& e : evts) {
+    if (e.find("B kind=li") == std::string::npos) continue;
+    auto pos = e.find("depth=");
+    if (pos == std::string::npos) continue;
+    int d = std::stoi(e.substr(pos + 6));
+    if (d > maxDepth) {
+      maxDepth = d;
+      deepestEvent = e;
+    }
+  }
+
+  // Depth must be clamped to MAX_LIST_DEPTH (8).
+  EXPECT_EQ(maxDepth, 8) << "Depth should be clamped at 8, deepest event: " << deepestEvent;
+
+  // The deepest item must have a sane bullet prefix (not an ordinal, not garbage).
+  EXPECT_NE(deepestEvent.find("prefix=\xE2\x80\xA2"), std::string::npos)
+      << "Deepest item should have bullet prefix: " << deepestEvent;
+}
+
+// ---------------------------------------------------------------------------
+// Test 24: frontmatterEndOffset — additional malformed cases (TEST 3)
+// ---------------------------------------------------------------------------
+TEST(MarkdownParser, FrontmatterEndOffsetAdditionalMalformed) {
+  {
+    // Four dashes "----" at the start — must NOT be treated as frontmatter opener.
+    const char* fm = "----\ntitle: x\n---\nbody";
+    EXPECT_EQ(MarkdownStreamParser::frontmatterEndOffset(fm, strlen(fm)), 0u)
+        << "---- (four dashes) should not open frontmatter";
+  }
+
+  {
+    // "--- " (three dashes followed by a trailing space then newline) — must NOT match.
+    const char* fm = "--- \ntitle: x\n---\nbody";
+    EXPECT_EQ(MarkdownStreamParser::frontmatterEndOffset(fm, strlen(fm)), 0u)
+        << "\"--- \" (trailing space) should not open frontmatter";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Test 25: Pending-attach reset on separator flush (BUG 1 regression)
+// ---------------------------------------------------------------------------
+TEST(MarkdownParser, PendingAttachResetOnSeparator) {
+  {
+    // "*a* b" — after the EM span closes, a space separates the words.
+    // Word "b" must NOT be attached to "a".
+    auto evts = parse("*a* b");
+
+    std::vector<std::string> wordEvts;
+    for (auto& e : evts) {
+      if (e.find("W ") == 0) wordEvts.push_back(e);
+    }
+
+    // Should have two word events: "a" (italic) and "b" (plain, not attached).
+    ASSERT_GE(wordEvts.size(), 2u) << "Should have words a and b";
+
+    // Find "b" — it must not have the 'a' (attach) suffix.
+    bool foundB = false;
+    for (auto& w : wordEvts) {
+      if (w.find("W b") == 0) {
+        foundB = true;
+        EXPECT_EQ(w, "W b -") << "Word 'b' after space should NOT be attached: " << w;
+      }
+    }
+    EXPECT_TRUE(foundB) << "Word 'b' should be present";
+  }
+
+  {
+    // "*a*b" — no space, the EM span closes mid-word.
+    // Word "b" (the non-italic fragment of the same token) MUST be attached.
+    auto evts = parse("*a*b");
+
+    std::vector<std::string> wordEvts;
+    for (auto& e : evts) {
+      if (e.find("W ") == 0) wordEvts.push_back(e);
+    }
+
+    // Should have two fragments: "a" (italic) and "b" (plain, attached).
+    ASSERT_GE(wordEvts.size(), 2u) << "Should have fragments a and b";
+
+    bool foundBAttached = false;
+    for (auto& w : wordEvts) {
+      if (w.find("W b") == 0) {
+        foundBAttached = true;
+        EXPECT_EQ(w, "W b a") << "Fragment 'b' after inline span close should be attached: " << w;
+      }
+    }
+    EXPECT_TRUE(foundBAttached) << "Fragment 'b' should be present and attached";
+  }
 }
