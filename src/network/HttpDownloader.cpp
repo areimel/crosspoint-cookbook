@@ -12,15 +12,15 @@
 #include <string>
 
 namespace {
-// RX holds the response headers. 4096 fits real OPDS servers; GitHub's release
+// RX holds the response headers. 4096 fits catalog feed servers; GitHub's release
 // CDN sends more and logs HTTP_HEADER "Buffer length is small", but that's
 // non-fatal: the headers we read (Location, Content-Length) come first and
 // survive. Smaller keeps contiguous heap free while WiFi and TLS are up. TX
 // only carries our GET; the body streams in READ_CHUNK pieces.
 constexpr int HTTP_RX_BUF = 4096;
 constexpr int HTTP_TX_BUF = 1024;
-// Per-socket-op timeout. Some OPDS download endpoints are slow to send headers
-// (>15s) and chunked catalogs stall mid-body, so 15s killed them. 60s gives
+// Per-socket-op timeout. Some download endpoints are slow to send headers
+// (>15s) and chunked responses stall mid-body, so 15s killed them. 60s gives
 // slow servers room. esp_http_client's timeout_ms is uint32, so unlike Arduino
 // HTTPClient's uint16 setTimeout it doesn't silently truncate.
 constexpr int HTTP_TIMEOUT_MS = 60000;
@@ -74,7 +74,7 @@ HttpDownloader::DownloadError runGet(const std::string& url, const std::string& 
   }
 
   // open()/read() does not auto-follow redirects (only perform() does), so step
-  // 30x responses manually. OPDS download endpoints and the GitHub release CDN
+  // 30x responses manually. Catalog feed endpoints and the GitHub release CDN
   // both redirect.
   esp_err_t err = esp_http_client_open(client, 0);
   if (err != ESP_OK) {

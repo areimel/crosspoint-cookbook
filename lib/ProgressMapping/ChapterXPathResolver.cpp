@@ -472,7 +472,7 @@ class XPathProgressResolver final : public Print {
     }
 
     // Start a new text node on first non-empty content after any element boundary.
-    // Only counting non-empty nodes matches KOReader's text()[N] indexing behavior,
+    // Only counting non-empty nodes matches the text()[N] indexing convention,
     // which skips empty text nodes created by bare <a id="anchor"/> anchors.
     if (pendingTextNode) {
       if (!textNodeIndexStack.empty()) {

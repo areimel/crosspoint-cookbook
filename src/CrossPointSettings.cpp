@@ -223,7 +223,7 @@ bool CrossPointSettings::loadFromBinaryFile() {
     readAndValidate(inputFile, sleepScreenCoverMode, SLEEP_SCREEN_COVER_MODE_COUNT);
     if (++settingsRead >= fileSettingsCount) break;
     {
-      // Legacy OPDS URL field — read and discard to maintain binary stream alignment
+      // Legacy catalog-server URL field (upstream binary format) — read and discarded to preserve stream alignment
       std::string unused;
       serialization::readString(inputFile, unused);
     }
@@ -237,13 +237,13 @@ bool CrossPointSettings::loadFromBinaryFile() {
     serialization::readPod(inputFile, hyphenationEnabled);
     if (++settingsRead >= fileSettingsCount) break;
     {
-      // Legacy OPDS username field — read and discard to maintain binary stream alignment
+      // Legacy catalog-server username field (upstream binary format) — read and discarded to preserve stream alignment
       std::string unused;
       serialization::readString(inputFile, unused);
     }
     if (++settingsRead >= fileSettingsCount) break;
     {
-      // Legacy OPDS password field — read and discard to maintain binary stream alignment
+      // Legacy catalog-server password field (upstream binary format) — read and discarded to preserve stream alignment
       std::string unused;
       serialization::readString(inputFile, unused);
     }
