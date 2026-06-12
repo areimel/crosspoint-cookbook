@@ -475,14 +475,45 @@ TEST(MarkdownParser, LinkAndImageSuppression) {
 // Test 16: Table and raw HTML block suppression
 // ---------------------------------------------------------------------------
 TEST(MarkdownParser, TableAndHtmlBlockSuppression) {
-  // Table (requires MD_FLAG_TABLES — but our flags don't include it)
-  // Use raw HTML block instead for testing suppression
-  const char* html = "<div>\nhello\n</div>\n";
-  auto evts = parse(html);
+  // Raw HTML block: all content must be suppressed
+  {
+    const char* html = "<div>\nhello\n</div>\n";
+    auto evts = parse(html);
 
-  // Should have zero word events
-  for (auto& e : evts) {
-    EXPECT_EQ(e.find("W "), std::string::npos) << "HTML block should produce no words: " << e;
+    for (auto& e : evts) {
+      EXPECT_EQ(e.find("W "), std::string::npos) << "HTML block should produce no words: " << e;
+    }
+  }
+
+  // Pipe table between two paragraphs: table content must be fully suppressed;
+  // only the surrounding paragraph words must appear.
+  {
+    const char* md =
+        "before\n"
+        "\n"
+        "| a | b |\n"
+        "|---|---|\n"
+        "| c | d |\n"
+        "\n"
+        "after\n";
+    auto evts = parse(md);
+
+    // "before" and "after" must be present
+    bool foundBefore = false, foundAfter = false;
+    for (auto& e : evts) {
+      if (e.find("W before") == 0) foundBefore = true;
+      if (e.find("W after")  == 0) foundAfter  = true;
+    }
+    EXPECT_TRUE(foundBefore) << "Paragraph before table should be emitted";
+    EXPECT_TRUE(foundAfter)  << "Paragraph after table should be emitted";
+
+    // None of the table cell words (a, b, c, d) nor any pipe character
+    // should appear in the event stream.  Only "before" and "after" are allowed.
+    for (auto& e : evts) {
+      if (e.find("W ") != 0) continue;  // only word events
+      bool allowed = (e.find("W before") == 0) || (e.find("W after") == 0);
+      EXPECT_TRUE(allowed) << "Unexpected word from table content: " << e;
+    }
   }
 }
 

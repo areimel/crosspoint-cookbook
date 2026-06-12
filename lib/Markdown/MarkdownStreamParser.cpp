@@ -733,7 +733,7 @@ bool MarkdownStreamParser::parse(const char* text, size_t size, MarkdownContentS
 
   MD_PARSER parser = {};
   parser.abi_version = 0;
-  parser.flags = MD_FLAG_TASKLISTS | MD_FLAG_STRIKETHROUGH;
+  parser.flags = MD_FLAG_TASKLISTS | MD_FLAG_STRIKETHROUGH | MD_FLAG_TABLES;
   parser.enter_block = cb_enter_block;
   parser.leave_block = cb_leave_block;
   parser.enter_span = cb_enter_span;
