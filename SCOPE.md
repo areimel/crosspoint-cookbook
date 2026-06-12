@@ -1,62 +1,56 @@
-# Project Vision & Scope: CrossPoint Reader
+# Project Vision & Scope: CrossPoint CookBook
 
-The goal of CrossPoint Reader is to create an efficient, open-source reading experience for the Xteink X4. We believe a
-dedicated e-reader should do one thing exceptionally well: **facilitate focused reading.**
+CrossPoint CookBook is a dedicated kitchen recipe reader for the Xteink X4 (ESP32-C3). It is a fork of CrossPoint Reader, diverging freely to serve a single, focused mission.
 
 ## 1. Core Mission
 
-To provide a lightweight, high-performance firmware that maximizes the potential of the X4, prioritizing legibility and
-usability over "swiss-army-knife" functionality.
+To provide a lightweight, high-performance recipe-reading experience that maximises the potential of the X4 in the kitchen. Recipes are the primary document type. The device should do one thing exceptionally well: **display recipes clearly and reliably while cooking**.
+
+Every proposed feature must justify its RAM cost (hard ceiling: ~380 KB) against a concrete benefit to the recipe-reading experience.
 
 ## 2. Scope
 
 ### In-Scope
 
-*These are features that directly improve the primary purpose of the device.*
+*Features that directly serve the recipe-reading mission.*
 
-* **User Experience:** E.g. User-friendly interfaces, and interactions, both inside the reader and navigating the
-  firmware. This includes things like button mapping, book loading, and book navigation like bookmarks.
-* **Document Rendering:** E.g. Support for rendering documents (primarily EPUB) and improvements to the rendering
-  engine.
-* **Format Optimization:** E.g. Efficiently parsing EPUB (CSS/Images) and other documents within the device's
-  capabilities.
-* **Typography & Legibility:** E.g. Custom font support, hyphenation engines, and adjustable line spacing.
-* **E-Ink Driver Refinement:** E.g. Reducing full-screen flashes (ghosting management) and improving general rendering.
-* **Library Management:** E.g. Simple, intuitive ways to organize and navigate a collection of books.
-* **Local Transfer:** E.g. Simple, "pull" based book loading via a basic web-server or public and widely-used standards.
-* **Language Support:** E.g. Support for multiple languages both in the reader and in the interfaces.
-* **Reference Tools:** E.g. Local dictionary lookup. Providing quick, offline definitions to enhance comprehension 
-  without breaking focus.
-* **Clock Display (device dependent):** 
-
-| Device | Scope |
-| -- | -- |
-| X3 | The X3 uses a dedicated DS3231 RTC, which maintains accurate time across sleep cycles and can be treated as a reliable wall clock. |
-| X4 | The X4 relies on the ESP32-C3's internal RTC, which drifts significantly during deep sleep. NTP sync could correct this, with an appropriate user experience around connecting to the internet on wake or on demand. This causes some tension with the **Active Connectivity** section below, so please open a discussion about this UX if it's a feature you would find useful. |
+* **Recipe Formats:** Markdown (`.md`, preferred) and plain text (`.txt`) are the primary formats. EPUB is retained as a secondary format but is not a promoted feature.
+* **Recipe Navigation:** `/Recipes/` folder-first browsing on the SD card. Simple, intuitive file and folder navigation.
+* **Cooking Mode:** Keep the display awake (`preventAutoSleep()`) while a recipe is open — no screen timeouts mid-cook.
+* **Recipe Metadata:** YAML-style frontmatter (`title`, `servings`, `prep_time`, `cook_time`, `total_time`, `tags`) parsed on first open and cached.
+* **Markdown Rendering:** H1–H3 headers, bold, italic, bullet lists, numbered lists, horizontal rules, blockquotes, static task checkboxes. No dynamic interaction.
+* **Legibility & Typography:** Font family and size selection, line spacing, screen margins, anti-aliasing. E-ink display optimisation.
+* **Local File Transfer:** Wi-Fi web server for uploading and downloading recipes. Calibre Wireless for sending files from Calibre.
+* **Custom Fonts:** SD card font loading for extended script support.
+* **Language Support:** UI internationalisation via the existing i18n system.
+* **E-Ink Driver Refinement:** Ghosting management, refresh frequency control.
+* **Clock Display:** NTP-synced time display where feasible given the ESP32-C3's internal RTC limitations.
 
 ### Out-of-Scope
 
-*These items are rejected because they compromise the device's stability or mission.*
+*Rejected because they compromise stability, consume disproportionate RAM, or fall outside the recipe-reading mission.*
 
-* **Interactive Apps:** No Notepads, Calculators, or Games. This is a reader, not a PDA.
-* **Active Connectivity:** No RSS readers, News aggregators, or Web browsers. Background Wi-Fi tasks drain the battery
-  and complicate the single-core CPU's execution.
-* **Media Playback:** No Audio players or Audio-books.
-* **Complex Annotation:** No typed out notes. These features are better suited for devices with better input
-  capabilities and more powerful chips.
+* **OPDS Catalog Browsing:** Removed. Ebook-ecosystem integrations (OPDS servers, catalog browsing and downloading) are permanently out of scope for this fork.
+* **KOReader Sync:** Removed. Progress sync with external ebook sync servers is out of scope.
+* **Active Connectivity:** No RSS readers, news aggregators, or web browsers. Background Wi-Fi tasks drain the battery and complicate the single-core CPU's execution.
+* **Interactive Apps:** No notepads, calculators, or games.
+* **Media Playback:** No audio players or audiobooks.
+* **Complex Annotation:** No typed notes.
+* **PDF Rendering:** Fixed-layout PDFs require image-based rendering — constant panning and zooming produces a poor experience on e-ink.
 
-### In-scope — Technically Unsupported
+### In-Scope — Technically Unsupported
 
-*These features align with CrossPoint's goals but are impractical on the current hardware or produce poor UX.*
+*Align with the mission but are impractical on current hardware.*
 
-* **PDF Rendering:** PDFs are fixed-layout documents, so rendering them requires displaying pages as images rather than reflowable text — resulting in constant panning and zooming that makes for a poor reading experience on e-ink.
+* **Animated images / GIFs:** Not supported; fall back to `[Image]` placeholder.
+* **Very large Markdown files (>96 KB):** Rejected gracefully to bound peak parse-time heap usage.
 
-## 3. Idea Evaluation
+## 3. Feature Evaluation
 
-While I appreciate the desire to add new and exciting features to CrossPoint Reader, CrossPoint Reader is designed to be
-a lightweight, reliable, and performant e-reader. Things which distract or compromise the device's core mission will not
-be accepted. As a guiding question, consider if your idea improve the "core reading experience" for the average user,
-and, critically, not distract from that reading experience.
+New features are evaluated against this question:
 
-> **Note to Contributors:** If you are unsure if your idea fits the scope, please open a **Discussion** before you start
-> coding!
+> **Does this measurably improve the recipe-reading experience for someone standing in a kitchen, and does it fit within the device's 380 KB RAM budget?**
+
+If the answer is no — or if the feature belongs to the broader ebook-ecosystem world (OPDS, sync protocols, catalog browsing) — it is out of scope for CrossPoint CookBook.
+
+See [PROJECT_BRIEF.md](PROJECT_BRIEF.md), [PRD.md](PRD.md), and [PROJECT_PLAN.md](PROJECT_PLAN.md) for the detailed feature roadmap.

@@ -11,7 +11,7 @@ class ChapterXPathResolver {
   /**
    * Resolve the Nth paragraph in a spine item to its real XHTML ancestry path.
    *
-   * Returns a KOReader-compatible path like:
+   * Returns an xpath-based document position like:
    * /body/DocFragment[8]/body/div[2]/section[1]/p[4]
    *
    * An empty string means parsing failed or the paragraph index was not found.
@@ -21,7 +21,7 @@ class ChapterXPathResolver {
   /**
    * Resolve intra-spine progress to a real XHTML ancestry path plus text offset.
    *
-   * Returns a KOReader-compatible path like:
+   * Returns an xpath-based document position like:
    * /body/DocFragment[8]/body/div[2]/section[1]/p[4]/text().96
    *
    * An empty string means parsing failed or the location could not be resolved.

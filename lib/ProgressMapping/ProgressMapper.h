@@ -28,7 +28,7 @@ struct SavedProgressPosition {
 };
 
 /**
- * Maps between CrossPoint and SavedProgress position formats, such as those used by KOReader.
+ * Maps reading progress between CrossPoint and SavedProgress position formats.
  *
  * CrossPoint tracks position as (spineIndex, pageNumber).
  * SavedProgress uses XPath-like strings + percentage.
