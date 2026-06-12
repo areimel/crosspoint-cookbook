@@ -2,10 +2,12 @@
 
 #include <FsHelpers.h>
 #include <HalStorage.h>
+#include <Markdown.h>
 
 #include "CrossPointSettings.h"
 #include "Epub.h"
 #include "EpubReaderActivity.h"
+#include "MarkdownReaderActivity.h"
 #include "SdCardFontSystem.h"
 #include "Txt.h"
 #include "TxtReaderActivity.h"
@@ -16,9 +18,10 @@
 
 bool ReaderActivity::isXtcFile(const std::string& path) { return FsHelpers::hasXtcExtension(path); }
 
-bool ReaderActivity::isTxtFile(const std::string& path) {
-  return FsHelpers::hasTxtExtension(path) ||
-         FsHelpers::hasMarkdownExtension(path);  // Treat .md as txt files (until we have a markdown reader)
+bool ReaderActivity::isTxtFile(const std::string& path) { return FsHelpers::hasTxtExtension(path); }
+
+bool ReaderActivity::isMarkdownFile(const std::string& path) {
+  return FsHelpers::hasMarkdownExtension(path);
 }
 
 bool ReaderActivity::isBmpFile(const std::string& path) { return FsHelpers::hasBmpExtension(path); }
@@ -68,6 +71,18 @@ std::unique_ptr<Txt> ReaderActivity::loadTxt(const std::string& path) {
   return nullptr;
 }
 
+std::unique_ptr<Markdown> ReaderActivity::loadMarkdown(const std::string& path) {
+  // Markdown::load() handles both "file does not exist" and the 96 KB over-cap check.
+  // A nullptr return here triggers silent fallback to TxtReader (FR-8).
+  auto md = std::unique_ptr<Markdown>(new Markdown(path, "/.crosspoint"));
+  if (md->load()) {
+    return md;
+  }
+
+  LOG_ERR("READER", "Failed to load Markdown (file missing or too large)");
+  return nullptr;
+}
+
 void ReaderActivity::goToLibrary(const std::string& fromBookPath) {
   // If coming from a book, start in that book's folder; otherwise start from root
   auto initialPath = fromBookPath.empty() ? "/" : FsHelpers::extractFolderPath(fromBookPath);
@@ -96,6 +111,12 @@ void ReaderActivity::onGoToTxtReader(std::unique_ptr<Txt> txt) {
   activityManager.replaceActivity(std::make_unique<TxtReaderActivity>(renderer, mappedInput, std::move(txt)));
 }
 
+void ReaderActivity::onGoToMarkdownReader(std::unique_ptr<Markdown> md) {
+  currentBookPath = md->getPath();
+  activityManager.replaceActivity(
+      std::make_unique<MarkdownReaderActivity>(renderer, mappedInput, std::move(md)));
+}
+
 void ReaderActivity::onEnter() {
   Activity::onEnter();
 
@@ -116,6 +137,19 @@ void ReaderActivity::onEnter() {
       return;
     }
     onGoToXtcReader(std::move(xtc));
+  } else if (isMarkdownFile(initialBookPath)) {
+    auto md = loadMarkdown(initialBookPath);
+    if (!md) {
+      // File missing or over 96 KB cap — fall back silently to plain text (FR-8)
+      auto txt = loadTxt(initialBookPath);
+      if (!txt) {
+        onGoBack();
+        return;
+      }
+      onGoToTxtReader(std::move(txt));
+      return;
+    }
+    onGoToMarkdownReader(std::move(md));
   } else if (isTxtFile(initialBookPath)) {
     auto txt = loadTxt(initialBookPath);
     if (!txt) {
