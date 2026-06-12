@@ -63,50 +63,50 @@ Do **not** move layout classes out of `lib/Epub` — stable paths preserve upstr
 ### Checklist
 
 #### 0.1 OTA Repoint (do this first — safety)
-- [ ] Edit `src/network/OtaUpdater.cpp` line 20: change the hard-coded URL `https://api.github.com/repos/crosspoint-reader/crosspoint-reader/releases/latest` to point to `areimel/crosspoint-cookbook` (or disable the update check entirely until fork releases exist)
-- [ ] Verify `test/release_json_parser/` tests still pass after the URL change (update any hard-coded expected values)
+- [x] Edit `src/network/OtaUpdater.cpp` line 20: change the hard-coded URL `https://api.github.com/repos/crosspoint-reader/crosspoint-reader/releases/latest` to point to `areimel/crosspoint-cookbook` (or disable the update check entirely until fork releases exist)
+- [x] Verify `test/release_json_parser/` tests still pass after the URL change (update any hard-coded expected values)
 
 #### 0.2 Remove OPDS
-- [ ] Delete `src/activities/browser/` (contains `OpdsBookBrowserActivity`)
-- [ ] Delete `src/activities/settings/OpdsServerListActivity.*`
-- [ ] Delete `src/activities/settings/OpdsSettingsActivity.*`
-- [ ] Delete `src/OpdsServerStore.*`
-- [ ] Delete `lib/OpdsParser/`
-- [ ] Remove `ActivityManager::goToBrowser()` and `HomeMenuItem::OPDS_BROWSER` from `src/activities/ActivityManager.h` line 19 and `ActivityManager.cpp` lines 185–193, 217–218
-- [ ] Remove `HomeActivity` members: `hasOpdsServers`, `menuItemToIndex`, `indexToMenuItem`, `onOpdsBrowserOpen`
-- [ ] Remove OPDS references from `main.cpp` lines 25 and 352 (`OPDS_STORE.loadFromFile()`)
-- [ ] Remove OPDS references from `SettingsActivity.cpp` lines 64, 242–243
-- [ ] Remove OPDS settings fields from `CrossPointSettings.h` lines 221–224 (`opdsServerUrl`, `opdsUsername`, `opdsPassword`) and all corresponding `writeSettings` / `JsonSettingsIO` plumbing
-- [ ] Remove OPDS handlers from `CrossPointWebServer.cpp` lines 169–171 and handler block ~lines 1320–1355
-- [ ] Remove OPDS sections from `src/network/html/SettingsPage.html` (~lines 210–230, 304, 716–820)
-- [ ] Remove `"/opds"` suggestion chip from `KeyboardEntryActivity.h` line 68
-- [ ] Stub (do not blindly delete) any settings migration code that references the removed OPDS fields so that an upstream-era `settings.json` / `settings.bin` still loads without crashing
+- [x] Delete `src/activities/browser/` (contains `OpdsBookBrowserActivity`)
+- [x] Delete `src/activities/settings/OpdsServerListActivity.*`
+- [x] Delete `src/activities/settings/OpdsSettingsActivity.*`
+- [x] Delete `src/OpdsServerStore.*`
+- [x] Delete `lib/OpdsParser/`
+- [x] Remove `ActivityManager::goToBrowser()` and `HomeMenuItem::OPDS_BROWSER` from `src/activities/ActivityManager.h` line 19 and `ActivityManager.cpp` lines 185–193, 217–218
+- [x] Remove `HomeActivity` members: `hasOpdsServers`, `menuItemToIndex`, `indexToMenuItem`, `onOpdsBrowserOpen`
+- [x] Remove OPDS references from `main.cpp` lines 25 and 352 (`OPDS_STORE.loadFromFile()`)
+- [x] Remove OPDS references from `SettingsActivity.cpp` lines 64, 242–243
+- [x] Remove OPDS settings fields from `CrossPointSettings.h` lines 221–224 (`opdsServerUrl`, `opdsUsername`, `opdsPassword`) and all corresponding `writeSettings` / `JsonSettingsIO` plumbing
+- [x] Remove OPDS handlers from `CrossPointWebServer.cpp` lines 169–171 and handler block ~lines 1320–1355
+- [x] Remove OPDS sections from `src/network/html/SettingsPage.html` (~lines 210–230, 304, 716–820)
+- [x] Remove `"/opds"` suggestion chip from `KeyboardEntryActivity.h` line 68
+- [x] Stub (do not blindly delete) any settings migration code that references the removed OPDS fields so that an upstream-era `settings.json` / `settings.bin` still loads without crashing
 
 #### 0.3 Remove KOReader Sync
-- [ ] Delete `src/activities/reader/KOReaderSyncActivity.*`
-- [ ] Delete `src/activities/settings/KOReaderAuthActivity.*`
-- [ ] Delete `src/activities/settings/KOReaderSettingsActivity.*`
-- [ ] Delete `lib/KOReaderSync/`
-- [ ] Remove KOReader include and menu entry from `EpubReaderActivity.cpp` line 29 and ~lines 581, 621
-- [ ] Remove KOReader references from `SettingsActivity.cpp` lines 15, 63, 239–241
-- [ ] Remove KOReader entries from `SettingsList.h` ~lines 194–221
-- [ ] Remove KOReader references from `main.cpp` lines 23 and 351 (`KOREADER_STORE`)
-- [ ] Stub any settings migration code that references removed KOReader fields
+- [x] Delete `src/activities/reader/KOReaderSyncActivity.*`
+- [x] Delete `src/activities/settings/KOReaderAuthActivity.*`
+- [x] Delete `src/activities/settings/KOReaderSettingsActivity.*`
+- [x] Delete `lib/KOReaderSync/`
+- [x] Remove KOReader include and menu entry from `EpubReaderActivity.cpp` line 29 and ~lines 581, 621
+- [x] Remove KOReader references from `SettingsActivity.cpp` lines 15, 63, 239–241
+- [x] Remove KOReader entries from `SettingsList.h` ~lines 194–221
+- [x] Remove KOReader references from `main.cpp` lines 23 and 351 (`KOREADER_STORE`)
+- [x] Stub any settings migration code that references removed KOReader fields
 
 #### 0.4 i18n Cleanup
-- [ ] Remove `STR_OPDS_*` keys from all 26 `lib/I18n/translations/*.yaml` files
-- [ ] Remove `STR_KOREADER_*`, `STR_SYNC_SERVER_URL`, `STR_SYNC_READY`, `STR_SYNC_PROGRESS`, `STR_SYNC_FAILED_MSG` from all 26 translation YAML files
-- [ ] Verify `STR_SYNCING_TIME` is **kept** (used for NTP clock sync, not KOReader)
-- [ ] Regenerate generated files: `python scripts/gen_i18n.py lib/I18n/translations lib/I18n/`
-- [ ] Confirm `I18nKeys.h`, `I18nStrings.h`, `I18nStrings.cpp` regenerate without errors (do not commit these generated files)
+- [x] Remove `STR_OPDS_*` keys from all 26 `lib/I18n/translations/*.yaml` files
+- [x] Remove `STR_KOREADER_*`, `STR_SYNC_SERVER_URL`, `STR_SYNC_READY`, `STR_SYNC_PROGRESS`, `STR_SYNC_FAILED_MSG` from all 26 translation YAML files
+- [x] Verify `STR_SYNCING_TIME` is **kept** (used for NTP clock sync, not KOReader)
+- [x] Regenerate generated files: `python scripts/gen_i18n.py lib/I18n/translations lib/I18n/`
+- [x] Confirm `I18nKeys.h`, `I18nStrings.h`, `I18nStrings.cpp` regenerate without errors (do not commit these generated files)
 
 #### 0.5 Rebrand
-- [ ] Update `STR_CROSSPOINT` from `"CrossPoint"` to `"CrossPoint CookBook"` in `lib/I18n/translations/english.yaml` and all 26 translation YAML files; regenerate i18n
-- [ ] Update `<title>` tags in `src/network/html/HomePage.html` (line 6), `FilesPage.html`, `SettingsPage.html`, `FontsPage.html`
-- [ ] Update `platformio.ini` `[crosspoint]` version to `0.1.0`
-- [ ] Rewrite `README.md` and `USER_GUIDE.md` to reflect CookBook identity (verify consistency with `CLAUDE.md` updates already made during planning)
-- [ ] Update `SCOPE.md` to reflect recipe-reader scope
-- [ ] (Optional / deferred to Phase 4) Refresh logo
+- [x] Update `STR_CROSSPOINT` from `"CrossPoint"` to `"CrossPoint CookBook"` in `lib/I18n/translations/english.yaml` and all 26 translation YAML files; regenerate i18n
+- [x] Update `<title>` tags in `src/network/html/HomePage.html` (line 6), `FilesPage.html`, `SettingsPage.html`, `FontsPage.html`
+- [x] Update `platformio.ini` `[crosspoint]` version to `0.1.0`
+- [x] Rewrite `README.md` and `USER_GUIDE.md` to reflect CookBook identity (verify consistency with `CLAUDE.md` updates already made during planning)
+- [x] Update `SCOPE.md` to reflect recipe-reader scope
+- [x] (Optional / deferred to Phase 4) Refresh logo
 
 #### 0.6 Calibre Wireless Connect
 - [ ] Verify Calibre wireless connect (general file transfer) is untouched and functional after the removals above
