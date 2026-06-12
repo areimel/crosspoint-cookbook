@@ -5,6 +5,7 @@
 #include <GfxRenderer.h>
 #include <HalStorage.h>
 #include <I18n.h>
+#include <Markdown.h>
 #include <Txt.h>
 #include <Xtc.h>
 
@@ -271,6 +272,20 @@ void SleepActivity::renderCoverSleepScreen() const {
     }
 
     coverBmpPath = lastXtc.getCoverBmpPath();
+  } else if (FsHelpers::hasMarkdownExtension(APP_STATE.openEpubPath)) {
+    // Handle Markdown file - looks for cover image in the same folder
+    Markdown lastMd(APP_STATE.openEpubPath, "/.crosspoint");
+    if (!lastMd.load()) {
+      LOG_ERR("SLP", "Failed to load last Markdown");
+      return (this->*renderNoCoverSleepScreen)();
+    }
+
+    if (!lastMd.generateCoverBmp()) {
+      LOG_ERR("SLP", "No cover image found for Markdown file");
+      return (this->*renderNoCoverSleepScreen)();
+    }
+
+    coverBmpPath = lastMd.getCoverBmpPath();
   } else if (FsHelpers::hasTxtExtension(APP_STATE.openEpubPath)) {
     // Handle TXT file - looks for cover image in the same folder
     Txt lastTxt(APP_STATE.openEpubPath, "/.crosspoint");
