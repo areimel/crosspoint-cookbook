@@ -49,7 +49,9 @@ void MarkdownReaderActivity::onEnter() {
 }
 
 void MarkdownReaderActivity::onExit() {
-  saveProgress();
+  Activity::onExit();
+
+  if (initialized) saveProgress();
 
   // Reset orientation back to Portrait for the rest of the UI (mirrors TxtReaderActivity)
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -60,7 +62,6 @@ void MarkdownReaderActivity::onExit() {
   APP_STATE.readerActivityLoadCount = 0;
   APP_STATE.saveToFile();
 
-  Activity::onExit();
 }
 
 // ---------------------------------------------------------------------------
@@ -245,7 +246,9 @@ void MarkdownReaderActivity::renderPage() {
 
   auto page = pagesCache->loadPage(static_cast<uint16_t>(currentPage));
   if (!page) {
-    LOG_ERR("MRA", "loadPage(%d) returned null — falling back to TxtReader", currentPage);
+    LOG_ERR("MRA", "loadPage(%d) failed - clearing corrupt cache", currentPage);
+    pagesCache.reset();
+    Storage.remove((md->getCachePath() + "/pages.bin").c_str());
     fallbackToTxtPending = true;
     return;
   }

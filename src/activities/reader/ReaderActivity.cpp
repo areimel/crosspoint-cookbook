@@ -3,6 +3,7 @@
 #include <FsHelpers.h>
 #include <HalStorage.h>
 #include <Markdown.h>
+#include <Memory.h>
 
 #include "CrossPointSettings.h"
 #include "Epub.h"
@@ -74,7 +75,11 @@ std::unique_ptr<Txt> ReaderActivity::loadTxt(const std::string& path) {
 std::unique_ptr<Markdown> ReaderActivity::loadMarkdown(const std::string& path) {
   // Markdown::load() handles both "file does not exist" and the 96 KB over-cap check.
   // A nullptr return here triggers silent fallback to TxtReader (FR-8).
-  auto md = std::unique_ptr<Markdown>(new Markdown(path, "/.crosspoint"));
+  auto md = makeUniqueNoThrow<Markdown>(path, "/.crosspoint");
+  if (!md) {
+    LOG_ERR("READER", "OOM: Markdown");
+    return nullptr;
+  }
   if (md->load()) {
     return md;
   }
