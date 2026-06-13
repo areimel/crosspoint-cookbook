@@ -4,13 +4,17 @@
 #include <cstring>
 
 // ---------------------------------------------------------------------------
-// RecipeMetadata::hasAny
+// RecipeMetadata::hasAny / clear
 // ---------------------------------------------------------------------------
 
 bool RecipeMetadata::hasAny() const {
   return title[0] != '\0' || servings[0] != '\0' || prep_time[0] != '\0' ||
          cook_time[0] != '\0' || total_time[0] != '\0' || tagCount > 0;
 }
+
+// Zero all fields using memset. Avoids constructing a ~401-byte temporary on
+// the stack that `*this = RecipeMetadata{}` would create (ESP32-C3 rule: <256B locals).
+void RecipeMetadata::clear() { memset(this, 0, sizeof(*this)); }
 
 // ---------------------------------------------------------------------------
 // UTF-8 helpers
@@ -123,114 +127,114 @@ size_t FrontmatterParser::parse(const char* text, size_t size, RecipeMetadata& m
   // Enforce scan cap identical to MarkdownStreamParser::frontmatterEndOffset.
   const size_t limit = size < MAX_SCAN ? size : MAX_SCAN;
 
+  // Clear meta now so that every failure path can simply `return 0` without
+  // leaving stale data. The contract is: returns 0 => meta is empty (all
+  // fields zero). This avoids a ~401-byte RecipeMetadata scratch local, which
+  // would exceed the ESP32-C3 <256-byte stack budget.
+  meta.clear();
+
   // ---- Opening line: must be exactly "---" at byte 0 --------------------
-  {
-    const char* lineStart;
-    size_t lineLen;
-    size_t pos = 0;
-    if (!nextLine(text, &pos, limit, &lineStart, &lineLen)) return 0;
-    if (!isExactDashes(lineStart, lineLen)) return 0;
-    // pos now points past the opening ---[\r]\n.
+  const char* lineStart;
+  size_t lineLen;
+  size_t pos = 0;
+  if (!nextLine(text, &pos, limit, &lineStart, &lineLen)) return 0;
+  if (!isExactDashes(lineStart, lineLen)) { meta.clear(); return 0; }
+  // pos now points past the opening ---[\r]\n.
 
-    // ---- Content lines: up to MAX_LINES; terminated by closing "---" ----
-    //
-    // Blank lines inside the block are treated as content lines that simply
-    // don't parse as key:value — they are skipped but count toward the cap.
-    // This is the simplest correct behaviour: it prevents the line cap from
-    // being defeated by padding blank lines between real key:value pairs.
-    //
-    // Duplicate keys: last one wins. This is the simplest merge strategy and
-    // consistent with how most YAML loaders behave on duplicate keys.
+  // ---- Content lines: up to MAX_LINES; terminated by closing "---" ----
+  //
+  // Blank lines inside the block are treated as content lines that simply
+  // don't parse as key:value — they are skipped but count toward the cap.
+  // This is the simplest correct behaviour: it prevents the line cap from
+  // being defeated by padding blank lines between real key:value pairs.
+  //
+  // Duplicate keys: last one wins. This is the simplest merge strategy and
+  // consistent with how most YAML loaders behave on duplicate keys.
 
-    int lineCount = 0;
-    RecipeMetadata scratch = {};  // accumulate into scratch; commit on success
+  int lineCount = 0;
 
-    while (true) {
-      if (pos >= limit) return 0;  // limit reached without closing ---
+  while (true) {
+    if (pos >= limit) { meta.clear(); return 0; }  // limit reached without closing ---
 
-      const char* lStart;
-      size_t lLen;
-      if (!nextLine(text, &pos, limit, &lStart, &lLen)) return 0;
+    const char* lStart;
+    size_t lLen;
+    if (!nextLine(text, &pos, limit, &lStart, &lLen)) { meta.clear(); return 0; }
 
-      // Closing "---"?
-      if (isExactDashes(lStart, lLen)) {
-        // Success: commit scratch into meta and return the offset.
-        meta = scratch;
-        // pos now points just past the closing ---[\r]\n (or end of file).
-        // However nextLine may have consumed the closing line but pos could
-        // be at limit without having consumed a '\n' (EOF exactly after ---).
-        // The value of pos is already correct for the body start.
-        return pos;
-      }
-
-      // Count this line toward the cap (blank or otherwise).
-      ++lineCount;
-      if (lineCount > MAX_LINES) return 0;  // too many lines before closing ---
-
-      // Try to parse as "key: value".
-      // Find the first ':'.
-      const char* colon = nullptr;
-      for (size_t k = 0; k < lLen; ++k) {
-        if (lStart[k] == ':') {
-          colon = lStart + k;
-          break;
-        }
-      }
-      if (colon == nullptr) continue;  // no ':' — silently skip (per PRD 4.3)
-
-      // Key: everything before the colon, trimmed and lowercased.
-      const char* rawKey;
-      size_t rawKeyLen;
-      trimWhitespace(lStart, (size_t)(colon - lStart), &rawKey, &rawKeyLen);
-
-      // Lowercase the key into a small stack buffer (keys are short ASCII).
-      char keyBuf[64] = {};
-      size_t kLen = rawKeyLen < sizeof(keyBuf) - 1 ? rawKeyLen : sizeof(keyBuf) - 1;
-      for (size_t k = 0; k < kLen; ++k) keyBuf[k] = asciiToLower(rawKey[k]);
-      keyBuf[kLen] = '\0';
-
-      // Value: everything after the colon, trimmed.
-      size_t afterColon = (size_t)(colon - lStart) + 1;  // skip ':'
-      const char* rawVal;
-      size_t rawValLen;
-      trimWhitespace(lStart + afterColon, lLen - afterColon, &rawVal, &rawValLen);
-
-      // Dispatch on known keys.
-      if (strcmp(keyBuf, "title") == 0) {
-        copyTruncate(scratch.title, sizeof(scratch.title), rawVal, rawValLen);
-      } else if (strcmp(keyBuf, "servings") == 0) {
-        copyTruncate(scratch.servings, sizeof(scratch.servings), rawVal, rawValLen);
-      } else if (strcmp(keyBuf, "prep_time") == 0) {
-        copyTruncate(scratch.prep_time, sizeof(scratch.prep_time), rawVal, rawValLen);
-      } else if (strcmp(keyBuf, "cook_time") == 0) {
-        copyTruncate(scratch.cook_time, sizeof(scratch.cook_time), rawVal, rawValLen);
-      } else if (strcmp(keyBuf, "total_time") == 0) {
-        copyTruncate(scratch.total_time, sizeof(scratch.total_time), rawVal, rawValLen);
-      } else if (strcmp(keyBuf, "tags") == 0) {
-        // Comma-separated list: max 6 tags, each trimmed and capped at 23+NUL.
-        // Empty tags after trim are skipped. Extras beyond 6 are silently dropped.
-        scratch.tagCount = 0;
-        const char* tp = rawVal;
-        const char* tEnd = rawVal + rawValLen;
-        while (tp < tEnd && scratch.tagCount < 6) {
-          // Find next comma.
-          const char* comma = tp;
-          while (comma < tEnd && *comma != ',') ++comma;
-
-          const char* tagStart;
-          size_t tagLen;
-          trimWhitespace(tp, (size_t)(comma - tp), &tagStart, &tagLen);
-
-          if (tagLen > 0) {
-            copyTruncate(scratch.tags[scratch.tagCount], sizeof(scratch.tags[0]), tagStart, tagLen);
-            scratch.tagCount++;
-          }
-          // Advance past the comma.
-          tp = (comma < tEnd) ? comma + 1 : tEnd;
-        }
-        // Remaining tags beyond 6 are silently dropped (loop condition above).
-      }
-      // Unknown keys are silently skipped.
+    // Closing "---"?
+    if (isExactDashes(lStart, lLen)) {
+      // Success: meta has been populated incrementally; return the offset.
+      // pos now points just past the closing ---[\r]\n (or end of file).
+      return pos;
     }
+
+    // Count this line toward the cap (blank or otherwise).
+    ++lineCount;
+    if (lineCount > MAX_LINES) { meta.clear(); return 0; }  // too many lines before closing ---
+
+    // Try to parse as "key: value".
+    // Find the first ':'.
+    const char* colon = nullptr;
+    for (size_t k = 0; k < lLen; ++k) {
+      if (lStart[k] == ':') {
+        colon = lStart + k;
+        break;
+      }
+    }
+    if (colon == nullptr) continue;  // no ':' — silently skip (per PRD 4.3)
+
+    // Key: everything before the colon, trimmed and lowercased.
+    const char* rawKey;
+    size_t rawKeyLen;
+    trimWhitespace(lStart, (size_t)(colon - lStart), &rawKey, &rawKeyLen);
+
+    // Lowercase the key into a small stack buffer (keys are short ASCII).
+    // keyBuf[64] = 64 bytes; total locals in this scope are well under 256 B.
+    char keyBuf[64] = {};
+    size_t kLen = rawKeyLen < sizeof(keyBuf) - 1 ? rawKeyLen : sizeof(keyBuf) - 1;
+    for (size_t k = 0; k < kLen; ++k) keyBuf[k] = asciiToLower(rawKey[k]);
+    keyBuf[kLen] = '\0';
+
+    // Value: everything after the colon, trimmed.
+    size_t afterColon = (size_t)(colon - lStart) + 1;  // skip ':'
+    const char* rawVal;
+    size_t rawValLen;
+    trimWhitespace(lStart + afterColon, lLen - afterColon, &rawVal, &rawValLen);
+
+    // Dispatch on known keys — write directly into meta.
+    if (strcmp(keyBuf, "title") == 0) {
+      copyTruncate(meta.title, sizeof(meta.title), rawVal, rawValLen);
+    } else if (strcmp(keyBuf, "servings") == 0) {
+      copyTruncate(meta.servings, sizeof(meta.servings), rawVal, rawValLen);
+    } else if (strcmp(keyBuf, "prep_time") == 0) {
+      copyTruncate(meta.prep_time, sizeof(meta.prep_time), rawVal, rawValLen);
+    } else if (strcmp(keyBuf, "cook_time") == 0) {
+      copyTruncate(meta.cook_time, sizeof(meta.cook_time), rawVal, rawValLen);
+    } else if (strcmp(keyBuf, "total_time") == 0) {
+      copyTruncate(meta.total_time, sizeof(meta.total_time), rawVal, rawValLen);
+    } else if (strcmp(keyBuf, "tags") == 0) {
+      // Comma-separated list: max 6 tags, each trimmed and capped at 23+NUL.
+      // Empty tags after trim are skipped. Extras beyond 6 are silently dropped.
+      meta.tagCount = 0;
+      const char* tp = rawVal;
+      const char* tEnd = rawVal + rawValLen;
+      while (tp < tEnd && meta.tagCount < 6) {
+        // Find next comma.
+        const char* comma = tp;
+        while (comma < tEnd && *comma != ',') ++comma;
+
+        const char* tagStart;
+        size_t tagLen;
+        trimWhitespace(tp, (size_t)(comma - tp), &tagStart, &tagLen);
+
+        if (tagLen > 0) {
+          copyTruncate(meta.tags[meta.tagCount], sizeof(meta.tags[0]), tagStart, tagLen);
+          meta.tagCount++;
+        }
+        // Advance past the comma.
+        tp = (comma < tEnd) ? comma + 1 : tEnd;
+      }
+      // Remaining tags beyond 6 are silently dropped (loop condition above).
+    }
+    // Unknown keys are silently skipped.
   }
 }

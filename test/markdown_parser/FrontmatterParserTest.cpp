@@ -10,8 +10,8 @@
 // Helpers
 // ---------------------------------------------------------------------------
 
-// Returns a pre-filled sentinel RecipeMetadata for testing that meta is
-// left untouched on failure.
+// Returns a pre-filled sentinel RecipeMetadata. Used to confirm that parse()
+// clears meta on failure (new contract: returns 0 => meta is empty).
 static RecipeMetadata sentinelMeta() {
   RecipeMetadata m;
   // Fill every byte with a non-zero sentinel value.
@@ -25,12 +25,32 @@ static RecipeMetadata sentinelMeta() {
   m.cook_time[sizeof(m.cook_time) - 1] = '\0';
   memset(m.total_time, 0xAB, sizeof(m.total_time));
   m.total_time[sizeof(m.total_time) - 1] = '\0';
-  m.tagCount = 7;  // invalid sentinel
+  // Fill all tag slots with sentinel bytes so we detect partial writes.
+  for (size_t i = 0; i < 6; ++i) {
+    memset(m.tags[i], 0xAB, sizeof(m.tags[i]));
+    m.tags[i][sizeof(m.tags[i]) - 1] = '\0';
+  }
+  m.tagCount = 7;  // invalid sentinel (>6)
   return m;
 }
 
-static bool metaIsSentinel(const RecipeMetadata& m) {
-  return (unsigned char)m.title[0] == 0xAB && m.tagCount == 7;
+// After parse() returns 0, meta must be fully cleared (new "empty on failure"
+// contract replaces the old "untouched on failure" contract).
+static bool metaIsEmpty(const RecipeMetadata& m) {
+  // Check a representative sample of fields — if clear() ran, all are zero.
+  if (m.title[0] != '\0') return false;
+  if (m.servings[0] != '\0') return false;
+  if (m.prep_time[0] != '\0') return false;
+  if (m.cook_time[0] != '\0') return false;
+  if (m.total_time[0] != '\0') return false;
+  if (m.tagCount != 0) return false;
+  // Also verify every tag slot is fully zeroed.
+  for (size_t i = 0; i < 6; ++i) {
+    for (size_t j = 0; j < sizeof(m.tags[i]); ++j) {
+      if (m.tags[i][j] != '\0') return false;
+    }
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -97,7 +117,7 @@ TEST(FrontmatterParser, MinimalTitleOnly) {
 }
 
 // ---------------------------------------------------------------------------
-// Test 3: No frontmatter (plain markdown) — returns 0, meta untouched
+// Test 3: No frontmatter (plain markdown) — returns 0, meta cleared
 // ---------------------------------------------------------------------------
 TEST(FrontmatterParser, NoFrontmatter) {
   const char* md = "# Just a heading\n\nSome paragraph text.\n";
@@ -105,7 +125,7 @@ TEST(FrontmatterParser, NoFrontmatter) {
   size_t off = FrontmatterParser::parse(md, strlen(md), meta);
 
   EXPECT_EQ(off, 0u) << "Plain markdown must return 0";
-  EXPECT_TRUE(metaIsSentinel(meta)) << "meta must be untouched on failure";
+  EXPECT_TRUE(metaIsEmpty(meta)) << "meta must be empty (cleared) on failure";
 }
 
 // ---------------------------------------------------------------------------
@@ -117,7 +137,7 @@ TEST(FrontmatterParser, MissingClosingDashes) {
   size_t off = FrontmatterParser::parse(fm, strlen(fm), meta);
 
   EXPECT_EQ(off, 0u);
-  EXPECT_TRUE(metaIsSentinel(meta));
+  EXPECT_TRUE(metaIsEmpty(meta)) << "meta must be empty (cleared) on failure";
 }
 
 // ---------------------------------------------------------------------------
@@ -130,7 +150,7 @@ TEST(FrontmatterParser, OpeningLineVariantsRejected) {
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse(fm, strlen(fm), meta), 0u)
         << "---- must not open frontmatter";
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta));
   }
 
   // Trailing space: "--- "
@@ -139,7 +159,7 @@ TEST(FrontmatterParser, OpeningLineVariantsRejected) {
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse(fm, strlen(fm), meta), 0u)
         << "\"--- \" must not open frontmatter";
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta));
   }
 
   // Leading blank line
@@ -148,7 +168,7 @@ TEST(FrontmatterParser, OpeningLineVariantsRejected) {
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse(fm, strlen(fm), meta), 0u)
         << "Leading blank line must not open frontmatter";
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta));
   }
 
   // BOM (UTF-8 BOM = 0xEF 0xBB 0xBF) at byte 0: treated as body, not frontmatter.
@@ -159,7 +179,7 @@ TEST(FrontmatterParser, OpeningLineVariantsRejected) {
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse(fm, strlen(fm), meta), 0u)
         << "BOM-prefixed file must not open frontmatter";
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta));
   }
 }
 
@@ -169,10 +189,11 @@ TEST(FrontmatterParser, OpeningLineVariantsRejected) {
 TEST(FrontmatterParser, UnknownKeysSkipped) {
   const char* fm =
       "---\n"
-      "author: Alice\n"     // unknown — skipped
-      "title: My Stew\n"    // recognized
-      "cuisine: French\n"   // unknown — skipped
-      "servings: 6\n"       // recognized
+      "author: Alice\n"         // unknown — skipped
+      "title: My Stew\n"        // recognized
+      "cuisine: French\n"       // unknown — skipped
+      "servings: 6\n"           // recognized
+      "prep time: 30 minutes\n" // space instead of underscore — must NOT populate prep_time
       "---\n";
   RecipeMetadata meta = {};
   size_t off = FrontmatterParser::parse(fm, strlen(fm), meta);
@@ -180,7 +201,8 @@ TEST(FrontmatterParser, UnknownKeysSkipped) {
   ASSERT_GT(off, 0u);
   EXPECT_STREQ(meta.title, "My Stew");
   EXPECT_STREQ(meta.servings, "6");
-  EXPECT_EQ(meta.prep_time[0], '\0');
+  EXPECT_EQ(meta.prep_time[0], '\0')
+      << "\"prep time\" (space) must not populate prep_time (underscore key)";
 }
 
 // ---------------------------------------------------------------------------
@@ -200,7 +222,7 @@ TEST(FrontmatterParser, TooManyLines) {
   size_t off = FrontmatterParser::parse(fm.c_str(), fm.size(), meta);
 
   EXPECT_EQ(off, 0u) << "More than 32 lines before terminator must return 0";
-  EXPECT_TRUE(metaIsSentinel(meta));
+  EXPECT_TRUE(metaIsEmpty(meta)) << "meta must be empty (cleared) on failure";
 }
 
 // ---------------------------------------------------------------------------
@@ -319,7 +341,7 @@ TEST(FrontmatterParser, EmptyAndMinimalBlocks) {
   {
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse("", 0, meta), 0u);
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta)) << "Empty file: meta must be cleared on failure";
   }
 
   // Only "---\n" with no closing delimiter — malformed.
@@ -327,7 +349,7 @@ TEST(FrontmatterParser, EmptyAndMinimalBlocks) {
     const char* fm = "---\n";
     RecipeMetadata meta = sentinelMeta();
     EXPECT_EQ(FrontmatterParser::parse(fm, strlen(fm), meta), 0u);
-    EXPECT_TRUE(metaIsSentinel(meta));
+    EXPECT_TRUE(metaIsEmpty(meta)) << "No closing ---: meta must be cleared on failure";
   }
 
   // "---\n---\n" — empty block: valid, hasAny() false, offset past it.
@@ -403,12 +425,16 @@ TEST(FrontmatterParser, ConsistencyWithStreamParser) {
   const char* validMinimal = "---\ntitle: Soup\n---\nbody";
   const char* missingTerminator = "---\ntitle: x\n";
   const char* notAtByte0 = "\n---\ntitle: x\n---\nbody";
+  // EOF immediately after the closing "---" with no trailing newline.
+  // Both parsers must agree: this is valid frontmatter, body starts at size.
+  const char* eofNoNewline = "---\ntitle: x\n---";
 
   Case cases[] = {
       {"example prologue", examplePrologue},
       {"valid minimal", validMinimal},
       {"missing terminator", missingTerminator},
       {"not at byte 0", notAtByte0},
+      {"EOF without trailing newline", eofNoNewline},
   };
 
   for (auto& c : cases) {
