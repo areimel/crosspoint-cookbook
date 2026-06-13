@@ -199,36 +199,36 @@ Medium risk — this is the core technical phase.
 ### Checklist
 
 #### 2.1 Frontmatter Parser
-- [ ] Create `lib/Markdown/FrontmatterParser.h` and `FrontmatterParser.cpp` per D2 grammar
-- [ ] Define `RecipeMetadata` as a fixed-size struct (no `std::string`): `char title[128]`, `char servings[32]`, `char prep_time[32]`, `char cook_time[32]`, `char total_time[32]`, `char tags[6][24]`, `uint8_t tagCount`
-- [ ] Parser strips frontmatter bytes and returns body start offset; malformed frontmatter → body starts at byte 0
-- [ ] Create `lib/Markdown/meta.bin` cache schema: own magic + own version byte; serialize `RecipeMetadata` alongside `pages.bin`
-- [ ] Write unit tests in `test/markdown_parser/` covering: valid frontmatter; missing closing `---`; unknown keys skipped; max tags (6) clamped; values with leading/trailing whitespace trimmed; empty file; file with frontmatter only
+- [x] Create `lib/Markdown/FrontmatterParser.h` and `FrontmatterParser.cpp` per D2 grammar
+- [x] Define `RecipeMetadata` as a fixed-size struct (no `std::string`): `char title[128]`, `char servings[32]`, `char prep_time[32]`, `char cook_time[32]`, `char total_time[32]`, `char tags[6][24]`, `uint8_t tagCount`
+- [x] Parser strips frontmatter bytes and returns body start offset; malformed frontmatter → body starts at byte 0
+- [x] Create `lib/Markdown/meta.bin` cache schema: own magic + own version byte; serialize `RecipeMetadata` alongside `pages.bin` *(`MarkdownMetaCache`, magic `MDMT`, `META_VERSION=1`)*
+- [x] Write unit tests in `test/markdown_parser/` covering: valid frontmatter; missing closing `---`; unknown keys skipped; max tags (6) clamped; values with leading/trailing whitespace trimmed; empty file; file with frontmatter only *(`FrontmatterParserTest.cpp`)*
 
 #### 2.2 Reader Header Blocks
-- [ ] `MarkdownParser` synthesizes leading blocks on page 1 from `RecipeMetadata` when frontmatter is present: title (bold, centered), meta summary line (`"Serves 4 · Prep 15 min · Cook 30 min"`), tags line, `PageHorizontalRule`
-- [ ] These blocks are baked into the cached pages (zero render-time cost); no special-case rendering in the activity
-- [ ] Add i18n keys: `STR_SERVINGS`, `STR_PREP_TIME`, `STR_COOK_TIME`, `STR_TOTAL_TIME`, `STR_TAGS` to all 26 `lib/I18n/translations/*.yaml` files; regenerate i18n
+- [x] `MarkdownParser` synthesizes leading blocks on page 1 from `RecipeMetadata` when frontmatter is present: title (bold, centered), meta summary line (`"Serves 4 · Prep 15 min · Cook 30 min"`), tags line, `PageHorizontalRule` *(`FrontmatterHeader::emit`)*
+- [x] These blocks are baked into the cached pages (zero render-time cost); no special-case rendering in the activity
+- [x] Add i18n keys: `STR_SERVINGS`, `STR_PREP_TIME`, `STR_COOK_TIME`, `STR_TOTAL_TIME`, `STR_TAGS` to all 26 `lib/I18n/translations/*.yaml` files; regenerate i18n *(English added; other 25 fall back to English)*
 
 #### 2.3 Library Surfaces
-- [ ] `RecentBooksStore::addBook()`: pass frontmatter `title` as the book title and a servings/time summary string as the author field for `.md` files (renders in Recents and Home with zero UI changes)
-- [ ] Edit `src/components/UITheme.cpp` line 121: `.md` files get their own file-list label `"RECIPE"` (and icon if available)
+- [x] `RecentBooksStore::addBook()`: pass frontmatter `title` as the book title and a servings/time summary string as the author field for `.md` files (renders in Recents and Home with zero UI changes) *(implemented in `MarkdownReaderActivity::addToRecentBooks()`)*
+- [ ] Edit `src/components/UITheme.cpp` line 121: `.md` files get their own file-list label `"RECIPE"` (and icon if available) — **DEFERRED**: a dedicated `Recipe` `UIIcon` needs new bitmap assets in all 4 themes (`iconForName()` falls through to `nullptr`/no icon without them); `.md` keeps the `Text` document icon for now. No text-label slot exists (file list shows the extension). Revisit with the logo/theme refresh in Phase 4.4.
 
 #### 2.4 EXAMPLE.md Delivery
-- [ ] Finalize canonical `EXAMPLE.md` at repo root (covers frontmatter, H1–H3, bold, italic, lists, task list, blockquote, HR)
-- [ ] Write a small pre-build script (pattern: `scripts/build_html.py`) that embeds `EXAMPLE.md` as a `PROGMEM` string constant
-- [ ] In `BootActivity` (or equivalent first-boot path): check `Storage.exists("/Recipes/EXAMPLE.md")`; if `/Recipes/` directory missing, create it and write `EXAMPLE.md` using `HalStorage` (single mutex-safe operation; must not measurably slow boot)
-- [ ] Attach `EXAMPLE.md` to GitHub release artifacts
-- [ ] Document `/Recipes/` folder convention in `USER_GUIDE.md`
+- [x] Finalize canonical `EXAMPLE.md` at repo root (covers frontmatter, H1–H3, bold, italic, lists, task list, blockquote, HR)
+- [x] Write a small pre-build script (pattern: `scripts/build_html.py`) that embeds `EXAMPLE.md` as a `PROGMEM` string constant *(`scripts/embed_example_md.py` → `src/ExampleRecipe.generated.h`; wired in `platformio.ini`)*
+- [x] In `BootActivity` (or equivalent first-boot path): check `Storage.exists("/Recipes/EXAMPLE.md")`; if `/Recipes/` directory missing, create it and write `EXAMPLE.md` using `HalStorage` (single mutex-safe operation; must not measurably slow boot) *(`src/main.cpp`, gated on `!Storage.exists("/Recipes")`)*
+- [ ] Attach `EXAMPLE.md` to GitHub release artifacts *(deferred to the Phase 4 release workflow)*
+- [x] Document `/Recipes/` folder convention in `USER_GUIDE.md`
 
 ### Success Criteria
-- [ ] A `.md` file with valid frontmatter shows the header block (title, meta line, tags, HR) on page 1
-- [ ] A `.md` file without frontmatter renders unchanged (no header block injected)
-- [ ] Malformed frontmatter (no closing `---`) never crashes or produces a blank page
-- [ ] Fuzz-style unit tests (empty file, only `---`, only frontmatter with no body) all pass
-- [ ] On a fresh SD card (no `/Recipes/` directory), booting the device creates `/Recipes/EXAMPLE.md`
-- [ ] Recents and Home show recipe `title` from frontmatter, not the raw filename
-- [ ] CI build green
+- [ ] A `.md` file with valid frontmatter shows the header block (title, meta line, tags, HR) on page 1 *(implemented; device-verify pending)*
+- [ ] A `.md` file without frontmatter renders unchanged (no header block injected) *(implemented; device-verify pending)*
+- [x] Malformed frontmatter (no closing `---`) never crashes or produces a blank page *(covered by host tests)*
+- [x] Fuzz-style unit tests (empty file, only `---`, only frontmatter with no body) all pass
+- [ ] On a fresh SD card (no `/Recipes/` directory), booting the device creates `/Recipes/EXAMPLE.md` *(implemented; device-verify pending)*
+- [ ] Recents and Home show recipe `title` from frontmatter, not the raw filename *(implemented; device-verify pending)*
+- [ ] CI build green *(verify on push)*
 
 ### Risks & Notes
 Low risk. Same-size in-place edits are covered by the CRC32 check in the Phase 1 `pages.bin` header. The first-boot SD write must go through `HalStorage` to respect the storage mutex (never call SdFat directly). Boot write should be gated behind a single `Storage.exists()` check so it only runs once.
