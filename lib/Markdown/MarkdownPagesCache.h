@@ -14,7 +14,9 @@ class MarkdownPagesCache {
   // Bump on ANY change to this header layout or to Page::serialize/deserialize.
   // An upstream cherry-pick that bumps SECTION_FILE_VERSION in lib/Epub/Epub/Section.cpp
   // almost certainly changed Page serialization -> bump this too (see CLAUDE.md).
-  static constexpr uint8_t MD_CACHE_VERSION = 1;
+  // v2: added language field to CacheKey (header text is localized; language changes
+  //     must invalidate the page cache so the baked-in label words are re-generated).
+  static constexpr uint8_t MD_CACHE_VERSION = 2;
 
   // Number of bytes read from the source file for the CRC32 integrity check.
   static constexpr size_t CRC_WINDOW = 1024;
@@ -29,6 +31,7 @@ class MarkdownPagesCache {
     uint8_t screenMargin;
     uint32_t sourceSize;
     uint32_t sourceCrc32;  // CRC32 of first min(CRC_WINDOW, sourceSize) bytes
+    uint8_t language;      // SETTINGS.language — metadata header text is localized
   };
 
   explicit MarkdownPagesCache(const std::string& cacheDir);  // file path = cacheDir + "/pages.bin"
@@ -69,8 +72,8 @@ class MarkdownPagesCache {
   // Layout: magic(4) + version(1) + fontId(4) + lineCompression(4) +
   //         extraParagraphSpacing(1) + paragraphAlignment(1) +
   //         viewportWidth(2) + viewportHeight(2) + screenMargin(1) +
-  //         sourceSize(4) + sourceCrc32(4) = 28 bytes before pageCount
-  static constexpr uint32_t HEADER_PAGECNT_OFFSET = 28;
+  //         sourceSize(4) + sourceCrc32(4) + language(1) = 29 bytes before pageCount
+  static constexpr uint32_t HEADER_PAGECNT_OFFSET = 29;
   // pageCount(2) + lutOffset(4) = 6 bytes after HEADER_PAGECNT_OFFSET
   static constexpr uint32_t HEADER_TOTAL_SIZE = HEADER_PAGECNT_OFFSET + 2 + 4;
 };

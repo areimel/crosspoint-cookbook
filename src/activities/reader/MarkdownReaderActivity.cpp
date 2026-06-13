@@ -5,8 +5,11 @@
 #include <HalStorage.h>
 #include <I18n.h>
 #include <Logging.h>
+#include <FrontmatterHeader.h>
+#include <FrontmatterParser.h>
 #include <Markdown.h>
 #include <MarkdownLayoutSink.h>
+#include <MarkdownMetaCache.h>
 #include <MarkdownPagesCache.h>
 #include <MarkdownStreamParser.h>
 #include <Memory.h>
@@ -126,6 +129,7 @@ bool MarkdownReaderActivity::initializeReader() {
       SETTINGS.screenMargin,
       static_cast<uint32_t>(sourceSize),
       sourceCrc32,
+      SETTINGS.language,
   };
 
   pagesCache = makeUniqueNoThrow<MarkdownPagesCache>(md->getCachePath());
@@ -179,8 +183,14 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
     renderer.ensureSdCardFontReady(cachedFontId, sourceBuf.get(), /*styleMask=*/0x0F);
   }
 
-  // Skip frontmatter
-  const size_t bodyOffset = MarkdownStreamParser::frontmatterEndOffset(sourceBuf.get(), sourceSize);
+  // Parse frontmatter into a heap-allocated RecipeMetadata (~310 bytes — exceeds
+  // 256-byte stack budget, per CLAUDE.md Resource Protocol rule 1).
+  auto meta = makeUniqueNoThrow<RecipeMetadata>();
+  if (!meta) {
+    LOG_ERR("MRA", "OOM: RecipeMetadata");
+    return false;
+  }
+  const size_t bodyOffset = FrontmatterParser::parse(sourceBuf.get(), sourceSize, *meta);
   const char* body = sourceBuf.get() + bodyOffset;
   const size_t bodySize = sourceSize - bodyOffset;
 
@@ -209,6 +219,15 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
                                 SETTINGS.paragraphAlignment, static_cast<uint16_t>(viewportW),
                                 static_cast<uint16_t>(viewportH), sink);
 
+  // Emit metadata header block before the body (PRD FR-10).
+  // The header text is baked into pages.bin with the current language — the
+  // language field in CacheKey ensures a language change triggers a rebuild.
+  if (meta->hasAny()) {
+    FrontmatterLabels labels{tr(STR_SERVINGS), tr(STR_PREP_TIME), tr(STR_COOK_TIME), tr(STR_TOTAL_TIME),
+                             tr(STR_TAGS)};
+    FrontmatterHeader::emit(layoutSink, *meta, labels);
+  }
+
   MarkdownStreamParser parser;
   const bool parseOk = parser.parse(body, bodySize, layoutSink) && layoutSink.finish() && !layoutSink.failed();
   if (!parseOk) {
@@ -219,6 +238,12 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
   if (!pagesCache->finalizeBuild()) {
     LOG_ERR("MRA", "Cache finalization failed");  // finalizeBuild cleaned up internally
     return false;
+  }
+
+  // Persist metadata to meta.bin after a successful finalize (FR-19).
+  // A write failure is non-fatal: the page cache is already complete.
+  if (!MarkdownMetaCache::write(md->getCachePath(), *meta)) {
+    LOG_ERR("MRA", "meta.bin write failed (non-fatal)");
   }
 
   return true;

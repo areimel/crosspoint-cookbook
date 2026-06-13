@@ -28,3 +28,17 @@ target_link_libraries(FrontmatterParserTest PRIVATE
   GTest::gtest_main)
 
 gtest_discover_tests(FrontmatterParserTest)
+
+add_executable(FrontmatterHeaderTest
+  FrontmatterHeaderTest.cpp
+  ${REPO_ROOT}/lib/Markdown/FrontmatterHeader.cpp
+  ${REPO_ROOT}/lib/Markdown/FrontmatterParser.cpp)
+
+target_include_directories(FrontmatterHeaderTest PRIVATE
+  ${REPO_ROOT}/lib/Markdown)
+
+target_link_libraries(FrontmatterHeaderTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main)
+
+gtest_discover_tests(FrontmatterHeaderTest)

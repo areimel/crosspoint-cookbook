@@ -6,7 +6,7 @@
 
 // Binary layout (field-by-field; no struct cast — RISC-V alignment):
 //  0:  char[4]  magic "MDPG"
-//  4:  uint8    MD_CACHE_VERSION
+//  4:  uint8    MD_CACHE_VERSION (v2 adds language field)
 //  5:  int32    fontId
 //  9:  float    lineCompression
 // 13:  uint8    extraParagraphSpacing
@@ -16,9 +16,10 @@
 // 19:  uint8    screenMargin
 // 20:  uint32   sourceSize
 // 24:  uint32   sourceCrc32
-// 28:  uint16   pageCount       (placeholder 0, patched by finalizeBuild)
-// 30:  uint32   lutOffset       (placeholder 0, patched by finalizeBuild)
-// 34:  ...      pages, each Page::serialize()
+// 28:  uint8    language        (added v2: metadata header text is localized)
+// 29:  uint16   pageCount       (placeholder 0, patched by finalizeBuild)
+// 31:  uint32   lutOffset       (placeholder 0, patched by finalizeBuild)
+// 35:  ...      pages, each Page::serialize()
 // lutOffset: pageCount x uint32 page file-offsets
 
 static constexpr char MAGIC[4] = {'M', 'D', 'P', 'G'};
@@ -64,6 +65,7 @@ bool MarkdownPagesCache::tryLoad(const CacheKey& key) {
   uint8_t fileScreenMargin = 0;
   uint32_t fileSourceSize = 0;
   uint32_t fileSourceCrc32 = 0;
+  uint8_t fileLanguage = 0;
 
   serialization::readPod(f, fileFontId);
   serialization::readPod(f, fileLineCompression);
@@ -74,11 +76,13 @@ bool MarkdownPagesCache::tryLoad(const CacheKey& key) {
   serialization::readPod(f, fileScreenMargin);
   serialization::readPod(f, fileSourceSize);
   serialization::readPod(f, fileSourceCrc32);
+  serialization::readPod(f, fileLanguage);
 
   if (fileFontId != key.fontId || fileLineCompression != key.lineCompression ||
       fileExtraParagraphSpacing != key.extraParagraphSpacing || fileParagraphAlignment != key.paragraphAlignment ||
       fileViewportWidth != key.viewportWidth || fileViewportHeight != key.viewportHeight ||
-      fileScreenMargin != key.screenMargin || fileSourceSize != key.sourceSize || fileSourceCrc32 != key.sourceCrc32) {
+      fileScreenMargin != key.screenMargin || fileSourceSize != key.sourceSize || fileSourceCrc32 != key.sourceCrc32 ||
+      fileLanguage != key.language) {
     LOG_ERR("MPC", "Cache key mismatch");
     return false;
   }
@@ -133,6 +137,7 @@ bool MarkdownPagesCache::beginBuild(const CacheKey& key) {
   serialization::writePod(file, key.screenMargin);
   serialization::writePod(file, key.sourceSize);
   serialization::writePod(file, key.sourceCrc32);
+  serialization::writePod(file, key.language);
 
   // Placeholder pageCount and lutOffset (patched in finalizeBuild)
   serialization::writePod(file, static_cast<uint16_t>(0));
