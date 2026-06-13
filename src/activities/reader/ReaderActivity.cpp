@@ -21,9 +21,7 @@ bool ReaderActivity::isXtcFile(const std::string& path) { return FsHelpers::hasX
 
 bool ReaderActivity::isTxtFile(const std::string& path) { return FsHelpers::hasTxtExtension(path); }
 
-bool ReaderActivity::isMarkdownFile(const std::string& path) {
-  return FsHelpers::hasMarkdownExtension(path);
-}
+bool ReaderActivity::isMarkdownFile(const std::string& path) { return FsHelpers::hasMarkdownExtension(path); }
 
 bool ReaderActivity::isBmpFile(const std::string& path) { return FsHelpers::hasBmpExtension(path); }
 
@@ -118,8 +116,13 @@ void ReaderActivity::onGoToTxtReader(std::unique_ptr<Txt> txt) {
 
 void ReaderActivity::onGoToMarkdownReader(std::unique_ptr<Markdown> md) {
   currentBookPath = md->getPath();
-  activityManager.replaceActivity(
-      std::make_unique<MarkdownReaderActivity>(renderer, mappedInput, std::move(md)));
+  auto next = makeUniqueNoThrow<MarkdownReaderActivity>(renderer, mappedInput, std::move(md));
+  if (!next) {
+    LOG_ERR("READER", "OOM: MarkdownReaderActivity");
+    onGoBack();
+    return;
+  }
+  activityManager.replaceActivity(std::move(next));
 }
 
 void ReaderActivity::onEnter() {

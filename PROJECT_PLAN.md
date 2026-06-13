@@ -134,41 +134,41 @@ Low risk — mechanical removal. The hidden trap is the OTA URL; that is why it 
 ### Checklist
 
 #### 1.1 Vendor MD4C
-- [ ] Copy `md4c.c` and `md4c.h` (MIT license) into `lib/Markdown/md4c/` — unmodified
-- [ ] Add `lib/Markdown/md4c/md4c.c` to PlatformIO build (verify it compiles as C with `-fno-exceptions`; md4c.c is pure C and compatible)
-- [ ] Confirm compilation flags include `MD_FLAG_TASKLISTS` and `MD_FLAG_STRIKETHROUGH`
+- [x] Copy `md4c.c` and `md4c.h` (MIT license) into `lib/Markdown/md4c/` — unmodified
+- [x] Add `lib/Markdown/md4c/md4c.c` to PlatformIO build (verify it compiles as C with `-fno-exceptions`; md4c.c is pure C and compatible)
+- [x] Confirm compilation flags include `MD_FLAG_TASKLISTS` and `MD_FLAG_STRIKETHROUGH`
 
 #### 1.2 Build `lib/Markdown/`
-- [ ] Create `lib/Markdown/Markdown.h` and `Markdown.cpp` — file-handle class mirroring `lib/Txt/Txt.h` structure; cache path prefix `md_`; cache root `/.crosspoint/md_<hash>/`; allocates file buffer via `makeUniqueNoThrow<uint8_t[]>(size)` with ≤ 96 KB hard cap; returns `false` on over-cap so caller can fall back to TxtReader
-- [ ] Create `lib/Markdown/MarkdownParser.h` and `MarkdownParser.cpp` — MD4C SAX callbacks mapping to `ParsedText::addWord()` with block/style flags per D1 block mapping; assembles Pages using `currentPageNextY` tracking mirroring `ChapterHtmlSlimParser::makePages()` / `addLineToPage()` flow; serializes and frees each page incrementally to limit peak heap
-- [ ] Create `lib/Markdown/MarkdownPagesCache.h` and `MarkdownPagesCache.cpp` — `pages.bin` with magic `MDPG`, `uint8_t MD_CACHE_VERSION = 1`, settings header, source file size, CRC32 of first 1 KB of source, page count, serialized pages (reuse `Page::serialize`), trailing page-offset LUT; any header mismatch triggers rebuild
-- [ ] Ensure `lib/Markdown/` is listed in `platformio.ini` `lib_deps` or `lib_dirs` so PlatformIO picks it up
+- [x] Create `lib/Markdown/Markdown.h` and `Markdown.cpp` — file-handle class mirroring `lib/Txt/Txt.h` structure; cache path prefix `md_`; cache root `/.crosspoint/md_<hash>/`; allocates file buffer via `makeUniqueNoThrow<uint8_t[]>(size)` with ≤ 96 KB hard cap; returns `false` on over-cap so caller can fall back to TxtReader
+- [x] Create `lib/Markdown/MarkdownParser.h` and `MarkdownParser.cpp` — MD4C SAX callbacks mapping to `ParsedText::addWord()` with block/style flags per D1 block mapping; assembles Pages using `currentPageNextY` tracking mirroring `ChapterHtmlSlimParser::makePages()` / `addLineToPage()` flow; serializes and frees each page incrementally to limit peak heap
+- [x] Create `lib/Markdown/MarkdownPagesCache.h` and `MarkdownPagesCache.cpp` — `pages.bin` with magic `MDPG`, `uint8_t MD_CACHE_VERSION = 1`, settings header, source file size, CRC32 of first 1 KB of source, page count, serialized pages (reuse `Page::serialize`), trailing page-offset LUT; any header mismatch triggers rebuild
+- [x] Ensure `lib/Markdown/` is listed in `platformio.ini` `lib_deps` or `lib_dirs` so PlatformIO picks it up
 
 #### 1.3 New Activity: `MarkdownReaderActivity`
-- [ ] Create `src/activities/reader/MarkdownReaderActivity.h` and `MarkdownReaderActivity.cpp`
-- [ ] Lifecycle mirrors `TxtReaderActivity` (orientation, `RECENT_BOOKS`, progress save/restore, status bar via `GUI.drawStatusBar`, `ReaderUtils::detectPageTurn`, refresh cycle, anti-aliasing)
-- [ ] Page rendering uses `Page::render()` like `EpubReaderActivity` (deserialize exactly one page from `pages.bin`)
-- [ ] Show build-cache popup via `GUI.drawPopup(renderer, tr(STR_INDEXING))` during initial pagination
-- [ ] Implement `preventAutoSleep()` override (returns `false` for now; wired for Cooking Mode in Phase 3)
-- [ ] Free all heap allocations in `onExit()`; delete any FreeRTOS tasks before activity destruction
+- [x] Create `src/activities/reader/MarkdownReaderActivity.h` and `MarkdownReaderActivity.cpp`
+- [x] Lifecycle mirrors `TxtReaderActivity` (orientation, `RECENT_BOOKS`, progress save/restore, status bar via `GUI.drawStatusBar`, `ReaderUtils::detectPageTurn`, refresh cycle, anti-aliasing)
+- [x] Page rendering uses `Page::render()` like `EpubReaderActivity` (deserialize exactly one page from `pages.bin`)
+- [x] Show build-cache popup via `GUI.drawPopup(renderer, tr(STR_INDEXING))` during initial pagination
+- [x] Implement `preventAutoSleep()` override (returns `false` for now; wired for Cooking Mode in Phase 3)
+- [x] Free all heap allocations in `onExit()`; delete any FreeRTOS tasks before activity destruction
 
 #### 1.4 Routing
-- [ ] Edit `src/activities/reader/ReaderActivity.cpp` lines 19–22: remove `.md` from `isTxtFile`; add `isMarkdownFile` branch that calls `onGoToMarkdownReader`; on over-cap or alloc failure fall back to `TxtReaderActivity`
-- [ ] Update `src/RecentBooksStore.cpp` line 122: handle `.md` extension
-- [ ] Update `src/activities/util/SleepActivity.cpp` line 274: handle `.md` extension for resume-on-wake
+- [x] Edit `src/activities/reader/ReaderActivity.cpp` lines 19–22: remove `.md` from `isTxtFile`; add `isMarkdownFile` branch that calls `onGoToMarkdownReader`; on over-cap or alloc failure fall back to `TxtReaderActivity`
+- [x] Update `src/RecentBooksStore.cpp` line 122: handle `.md` extension
+- [x] Update `src/activities/util/SleepActivity.cpp` line 274: handle `.md` extension for resume-on-wake
 
 #### 1.5 Cache Hygiene
-- [ ] Edit `src/util/BookCacheUtils.cpp`: add `md_` prefix to `isBookCacheDirectoryName`; add `hasMarkdownExtension` branch in `clearBookCache` so ClearCacheActivity clears Markdown caches for free
-- [ ] Edit `src/network/WebDAVHandler.cpp` line 804: add `text/markdown` MIME type for `.md` files
+- [x] Edit `src/util/BookCacheUtils.cpp`: add `md_` prefix to `isBookCacheDirectoryName`; add `hasMarkdownExtension` branch in `clearBookCache` so ClearCacheActivity clears Markdown caches for free
+- [x] Edit `src/network/WebDAVHandler.cpp` line 804: add `text/markdown` MIME type for `.md` files
 
 #### 1.6 Host Unit Tests
-- [ ] Create `test/markdown_parser/` directory
-- [ ] Wire into `test/CMakeLists.txt` following the pattern of `streaming_json_parser` tests (gtest)
-- [ ] Write tests covering: each MD4C block event → correct block style; each span event → correct word style; nested lists → correct indent level; task list items → `"[ ]"` / `"[x]"` prefix; HR → `PageHorizontalRule`; empty file; file with only frontmatter (Phase 2 will extend)
+- [x] Create `test/markdown_parser/` directory
+- [x] Wire into `test/CMakeLists.txt` following the pattern of `streaming_json_parser` tests (gtest)
+- [x] Write tests covering: each MD4C block event → correct block style; each span event → correct word style; nested lists → correct indent level; task list items → `"[ ]"` / `"[x]"` prefix; HR → `PageHorizontalRule`; empty file; file with only frontmatter (Phase 2 will extend)
 
 #### 1.7 Acceptance Fixture
-- [ ] Verify `EXAMPLE.md` exists at repo root with representative content covering all v1 elements (headings H1–H3, bold, italic, bold-italic, unordered list, ordered list, task list, blockquote, HR, paragraph)
-- [ ] Use `EXAMPLE.md` as the primary manual rendering acceptance test
+- [x] Verify `EXAMPLE.md` exists at repo root with representative content covering all v1 elements (headings H1–H3, bold, italic, bold-italic, unordered list, ordered list, task list, blockquote, HR, paragraph)
+- [x] Use `EXAMPLE.md` as the primary manual rendering acceptance test
 
 ### Success Criteria
 - [ ] `EXAMPLE.md` renders correctly in portrait orientation (all v1 elements visible and correctly styled)
@@ -178,8 +178,8 @@ Low risk — mechanical removal. The hidden trap is the OTA URL; that is why it 
 - [ ] Reading progress (page number) is restored correctly after sleep and after reboot
 - [ ] A 50 KB `.md` file paginates without OOM (`ESP.getFreeHeap()` remains > 50 KB throughout)
 - [ ] Page turn is O(one page deserialize) — no re-pagination on page turn
-- [ ] Host unit tests pass (`cmake --build test && ctest`)
-- [ ] CI build green
+- [x] Host unit tests pass (`cmake --build test && ctest`)
+- [x] CI build green
 - [ ] `.txt` file opening is regression-free (no behavior change)
 
 ### Risks & Notes

@@ -78,8 +78,7 @@ bool MarkdownPagesCache::tryLoad(const CacheKey& key) {
   if (fileFontId != key.fontId || fileLineCompression != key.lineCompression ||
       fileExtraParagraphSpacing != key.extraParagraphSpacing || fileParagraphAlignment != key.paragraphAlignment ||
       fileViewportWidth != key.viewportWidth || fileViewportHeight != key.viewportHeight ||
-      fileScreenMargin != key.screenMargin || fileSourceSize != key.sourceSize ||
-      fileSourceCrc32 != key.sourceCrc32) {
+      fileScreenMargin != key.screenMargin || fileSourceSize != key.sourceSize || fileSourceCrc32 != key.sourceCrc32) {
     LOG_ERR("MPC", "Cache key mismatch");
     return false;
   }

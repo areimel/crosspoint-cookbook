@@ -32,7 +32,8 @@ bool Markdown::load() {
   file.close();
 
   if (sz > MAX_SOURCE_SIZE) {
-    LOG_ERR("MD", "File too large to parse as Markdown (%zu bytes, max %zu): %s", sz, MAX_SOURCE_SIZE, filepath.c_str());
+    LOG_ERR("MD", "File too large to parse as Markdown (%zu bytes, max %zu): %s", sz, MAX_SOURCE_SIZE,
+            filepath.c_str());
     return false;
   }
 

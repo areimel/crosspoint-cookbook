@@ -21,15 +21,14 @@ size_t MarkdownStreamParser::frontmatterEndOffset(const char* text, size_t size)
   size_t pos = 3;
   if (pos < size && text[pos] == '\r') ++pos;
   if (pos >= size || text[pos] != '\n') return 0;
-  ++pos; // skip \n
+  ++pos;  // skip \n
 
   // Scan for closing "---" line, within 2048 bytes total from start
   const size_t limit = size < 2048 ? size : 2048;
 
   while (pos < limit) {
     // Check if current line is exactly "---"
-    if (pos + 3 <= limit &&
-        text[pos] == '-' && text[pos + 1] == '-' && text[pos + 2] == '-') {
+    if (pos + 3 <= limit && text[pos] == '-' && text[pos + 1] == '-' && text[pos + 2] == '-') {
       size_t after = pos + 3;
       // Must be end-of-line or end-of-file
       if (after >= size) {
@@ -39,13 +38,13 @@ size_t MarkdownStreamParser::frontmatterEndOffset(const char* text, size_t size)
       if (text[after] == '\r') ++after;
       if (after < size && text[after] == '\n') {
         ++after;
-        return after; // offset of first byte after the closing ---\n
+        return after;  // offset of first byte after the closing ---\n
       }
       // Not a clean "---" line (has extra chars); keep scanning
     }
     // Skip to end of line
     while (pos < limit && text[pos] != '\n') ++pos;
-    if (pos < limit) ++pos; // skip the \n
+    if (pos < limit) ++pos;  // skip the \n
   }
 
   // No closing "---" found within limit
@@ -67,10 +66,10 @@ struct ListLevel {
 
 // State machine for each LI: tracks how many content blocks we've opened
 enum class LiState : uint8_t {
-  None,    // not inside an LI
-  Pending, // inside LI, no content block opened yet (prefix not yet consumed)
-  First,   // first content block opened (prefix consumed)
-  Further, // 2nd+ content block inside same LI
+  None,     // not inside an LI
+  Pending,  // inside LI, no content block opened yet (prefix not yet consumed)
+  First,    // first content block opened (prefix consumed)
+  Further,  // 2nd+ content block inside same LI
 };
 
 struct ParseContext {
@@ -84,7 +83,7 @@ struct ParseContext {
   uint8_t quoteDepth = 0;
 
   // Heading state
-  uint8_t headingLevel = 0; // 0 = not in heading
+  uint8_t headingLevel = 0;  // 0 = not in heading
 
   // Emphasis depth counters
   int strongDepth = 0;
@@ -128,7 +127,7 @@ struct ParseContext {
   void flushWord() {
     if (wordLen == 0 || suppressDepth > 0) {
       wordLen = 0;
-      wordPendingAttach = false; // separator flush: next word is not attached
+      wordPendingAttach = false;  // separator flush: next word is not attached
       return;
     }
     if (!blockOpen) {
@@ -159,7 +158,7 @@ struct ParseContext {
   void accumChar(char c, uint8_t styleBits) {
     if (suppressDepth > 0) return;
     if (wordLen == 0) {
-      wordStyleBits = styleBits; // capture style at word start
+      wordStyleBits = styleBits;  // capture style at word start
     } else if (styleBits != wordStyleBits) {
       // Style changed mid-word — flush partial, next fragment attaches
       flushWordKeepAttach(true);
@@ -208,7 +207,7 @@ struct ParseContext {
     // Tight LI: text may be buffered with no block open yet — synthesize it.
     if (!blockOpen) {
       if (wordLen > 0 && suppressDepth == 0 && liState == LiState::Pending) {
-        openSynthesizedLiBlock(); // sets blockOpen = true
+        openSynthesizedLiBlock();  // sets blockOpen = true
         // fall through to flush + close
       } else {
         return;
@@ -278,12 +277,7 @@ struct NamedEntity {
 };
 
 static constexpr NamedEntity kNamedEntities[] = {
-    {"amp", '&'},
-    {"lt", '<'},
-    {"gt", '>'},
-    {"quot", '"'},
-    {"apos", '\''},
-    {"nbsp", 0xA0},
+    {"amp", '&'}, {"lt", '<'}, {"gt", '>'}, {"quot", '"'}, {"apos", '\''}, {"nbsp", 0xA0},
 };
 static constexpr int kNamedEntityCount = (int)(sizeof(kNamedEntities) / sizeof(kNamedEntities[0]));
 
@@ -306,10 +300,14 @@ static bool decodeEntity(const char* text, MD_SIZE size, char* buf, int* outLen)
       for (MD_SIZE i = 0; i < hexLen; ++i) {
         char c = hex[i];
         int digit;
-        if (c >= '0' && c <= '9') digit = c - '0';
-        else if (c >= 'a' && c <= 'f') digit = c - 'a' + 10;
-        else if (c >= 'A' && c <= 'F') digit = c - 'A' + 10;
-        else return false;
+        if (c >= '0' && c <= '9')
+          digit = c - '0';
+        else if (c >= 'a' && c <= 'f')
+          digit = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F')
+          digit = c - 'A' + 10;
+        else
+          return false;
         cp = cp * 16 + (uint32_t)digit;
         if (cp > 0x10FFFF) return false;
       }
@@ -724,7 +722,7 @@ bool MarkdownStreamParser::parse(const char* text, size_t size, MarkdownContentS
   // Allocate on the heap using nothrow new; Memory.h is host-clean (no Arduino headers).
   std::unique_ptr<ParseContext> ctxPtr(new (std::nothrow) ParseContext());
   if (!ctxPtr) {
-    return false; // OOM — caller handles graceful fallback
+    return false;  // OOM — caller handles graceful fallback
   }
   ParseContext& ctx = *ctxPtr;
   ctx.sink = &sink;

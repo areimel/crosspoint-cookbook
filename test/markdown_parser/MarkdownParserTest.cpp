@@ -34,10 +34,18 @@ class RecordingSink : public MarkdownContentSink {
     char buf[128];
     const char* kindStr = "?";
     switch (meta.kind) {
-      case MdBlockMeta::Kind::Paragraph:  kindStr = "p"; break;
-      case MdBlockMeta::Kind::Heading:    kindStr = nullptr; break;
-      case MdBlockMeta::Kind::ListItem:   kindStr = "li"; break;
-      case MdBlockMeta::Kind::CodeBlock:  kindStr = "code"; break;
+      case MdBlockMeta::Kind::Paragraph:
+        kindStr = "p";
+        break;
+      case MdBlockMeta::Kind::Heading:
+        kindStr = nullptr;
+        break;
+      case MdBlockMeta::Kind::ListItem:
+        kindStr = "li";
+        break;
+      case MdBlockMeta::Kind::CodeBlock:
+        kindStr = "code";
+        break;
     }
 
     if (meta.kind == MdBlockMeta::Kind::Heading) {
@@ -73,26 +81,35 @@ class RecordingSink : public MarkdownContentSink {
     s += " ";
     // Style chars
     bool hasStyle = false;
-    if (styleBits & MdStyle::Bold)      { s += "b"; hasStyle = true; }
-    if (styleBits & MdStyle::Italic)    { s += "i"; hasStyle = true; }
-    if (styleBits & MdStyle::Strike)    { s += "s"; hasStyle = true; }
-    if (styleBits & MdStyle::Underline) { s += "u"; hasStyle = true; }
-    if (attachToPrevious) { s += "a"; hasStyle = true; }
+    if (styleBits & MdStyle::Bold) {
+      s += "b";
+      hasStyle = true;
+    }
+    if (styleBits & MdStyle::Italic) {
+      s += "i";
+      hasStyle = true;
+    }
+    if (styleBits & MdStyle::Strike) {
+      s += "s";
+      hasStyle = true;
+    }
+    if (styleBits & MdStyle::Underline) {
+      s += "u";
+      hasStyle = true;
+    }
+    if (attachToPrevious) {
+      s += "a";
+      hasStyle = true;
+    }
     if (!hasStyle) s += "-";
     events.push_back(s);
   }
 
-  void onHardBreak() override {
-    events.push_back("HB");
-  }
+  void onHardBreak() override { events.push_back("HB"); }
 
-  void onBlockEnd() override {
-    events.push_back("E");
-  }
+  void onBlockEnd() override { events.push_back("E"); }
 
-  void onHorizontalRule() override {
-    events.push_back("HR");
-  }
+  void onHorizontalRule() override { events.push_back("HR"); }
 };
 
 // Helper: run parser and return events
@@ -142,8 +159,8 @@ TEST(MarkdownParser, LooseUL) {
   // Both items should have looseListItem=true
   int looseCount = 0;
   for (auto& e : evts) {
-    if (e.find("B kind=li") != std::string::npos && e.find("loose") != std::string::npos
-        && e.find("cont") == std::string::npos) {
+    if (e.find("B kind=li") != std::string::npos && e.find("loose") != std::string::npos &&
+        e.find("cont") == std::string::npos) {
       looseCount++;
     }
   }
@@ -412,8 +429,7 @@ TEST(MarkdownParser, QuoteAndListCompose) {
 
   bool foundQuoteList = false;
   for (auto& e : evts) {
-    if (e.find("B kind=li") != std::string::npos &&
-        e.find("depth=1") != std::string::npos &&
+    if (e.find("B kind=li") != std::string::npos && e.find("depth=1") != std::string::npos &&
         e.find("q=1") != std::string::npos) {
       foundQuoteList = true;
     }
@@ -501,10 +517,10 @@ TEST(MarkdownParser, TableAndHtmlBlockSuppression) {
     bool foundBefore = false, foundAfter = false;
     for (auto& e : evts) {
       if (e.find("W before") == 0) foundBefore = true;
-      if (e.find("W after")  == 0) foundAfter  = true;
+      if (e.find("W after") == 0) foundAfter = true;
     }
     EXPECT_TRUE(foundBefore) << "Paragraph before table should be emitted";
-    EXPECT_TRUE(foundAfter)  << "Paragraph after table should be emitted";
+    EXPECT_TRUE(foundAfter) << "Paragraph after table should be emitted";
 
     // None of the table cell words (a, b, c, d) nor any pipe character
     // should appear in the event stream.  Only "before" and "after" are allowed.
@@ -570,7 +586,7 @@ TEST(MarkdownParser, FrontmatterEndOffsetMalformed) {
   {
     // Closing beyond 2048 bytes
     std::string big = "---\n";
-    big += std::string(2048, 'x'); // More than 2048 bytes of content
+    big += std::string(2048, 'x');  // More than 2048 bytes of content
     big += "\n---\nbody";
     EXPECT_EQ(MarkdownStreamParser::frontmatterEndOffset(big.c_str(), big.size()), 0u);
   }

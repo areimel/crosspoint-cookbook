@@ -61,7 +61,6 @@ void MarkdownReaderActivity::onExit() {
 
   APP_STATE.readerActivityLoadCount = 0;
   APP_STATE.saveToFile();
-
 }
 
 // ---------------------------------------------------------------------------
@@ -206,17 +205,19 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
       },
   };
 
-  MarkdownLayoutSink layoutSink(renderer, cachedFontId, cachedLineCompression,
-                                SETTINGS.extraParagraphSpacing != 0, SETTINGS.paragraphAlignment,
-                                static_cast<uint16_t>(viewportW), static_cast<uint16_t>(viewportH), sink);
+  MarkdownLayoutSink layoutSink(renderer, cachedFontId, cachedLineCompression, SETTINGS.extraParagraphSpacing != 0,
+                                SETTINGS.paragraphAlignment, static_cast<uint16_t>(viewportW),
+                                static_cast<uint16_t>(viewportH), sink);
 
   MarkdownStreamParser parser;
-  const bool ok = parser.parse(body, bodySize, layoutSink) && layoutSink.finish() && !layoutSink.failed() &&
-                  pagesCache->finalizeBuild();
-
-  if (!ok) {
+  const bool parseOk = parser.parse(body, bodySize, layoutSink) && layoutSink.finish() && !layoutSink.failed();
+  if (!parseOk) {
     pagesCache->abortBuild();
-    LOG_ERR("MRA", "Cache build failed");
+    LOG_ERR("MRA", "Markdown pagination failed");
+    return false;
+  }
+  if (!pagesCache->finalizeBuild()) {
+    LOG_ERR("MRA", "Cache finalization failed");  // finalizeBuild cleaned up internally
     return false;
   }
 
@@ -275,9 +276,7 @@ void MarkdownReaderActivity::renderPage() {
   ReaderUtils::displayWithRefreshCycle(renderer, pagesUntilFullRefresh);
 
   if (SETTINGS.textAntiAliasing) {
-    ReaderUtils::renderAntiAliased(renderer, [&]() {
-      page->render(renderer, cachedFontId, marginLeft, marginTop);
-    });
+    ReaderUtils::renderAntiAliased(renderer, [&]() { page->render(renderer, cachedFontId, marginLeft, marginTop); });
   }
   // scope destructor clears font cache via FontCacheManager
 }
@@ -293,8 +292,13 @@ void MarkdownReaderActivity::loop() {
     LOG_DBG("MRA", "Falling back to TxtReaderActivity");
     auto txt = makeUniqueNoThrow<Txt>(md->getPath(), "/.crosspoint");
     if (txt && txt->load()) {
-      activityManager.replaceActivity(
-          std::make_unique<TxtReaderActivity>(renderer, mappedInput, std::move(txt)));
+      auto next = makeUniqueNoThrow<TxtReaderActivity>(renderer, mappedInput, std::move(txt));
+      if (!next) {
+        LOG_ERR("MRA", "OOM: TxtReaderActivity fallback");
+        onGoHome();
+        return;
+      }
+      activityManager.replaceActivity(std::move(next));
     } else {
       onGoHome();
     }
@@ -302,8 +306,7 @@ void MarkdownReaderActivity::loop() {
   }
 
   // Long press BACK (1s+) goes to file browser at the file's directory
-  if (mappedInput.isPressed(MappedInputManager::Button::Back) &&
-      mappedInput.getHeldTime() >= ReaderUtils::GO_HOME_MS) {
+  if (mappedInput.isPressed(MappedInputManager::Button::Back) && mappedInput.getHeldTime() >= ReaderUtils::GO_HOME_MS) {
     activityManager.goToFileBrowser(md ? md->getPath() : "");
     return;
   }
@@ -385,8 +388,7 @@ ScreenshotInfo MarkdownReaderActivity::getScreenshotInfo() const {
   }
   info.currentPage = currentPage + 1;
   info.totalPages = totalPages;
-  info.progressPercent =
-      totalPages > 0 ? static_cast<int>((currentPage + 1) * 100.0f / totalPages + 0.5f) : 0;
+  info.progressPercent = totalPages > 0 ? static_cast<int>((currentPage + 1) * 100.0f / totalPages + 0.5f) : 0;
   if (info.progressPercent > 100) info.progressPercent = 100;
   return info;
 }

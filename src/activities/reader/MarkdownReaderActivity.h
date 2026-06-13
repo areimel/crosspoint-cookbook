@@ -48,8 +48,7 @@ class MarkdownReaderActivity final : public Activity {
   void loadProgress();
 
  public:
-  explicit MarkdownReaderActivity(GfxRenderer& renderer, MappedInputManager& mappedInput,
-                                  std::unique_ptr<Markdown> md)
+  explicit MarkdownReaderActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, std::unique_ptr<Markdown> md)
       : Activity("MdReader", renderer, mappedInput), md(std::move(md)) {}
 
   void onEnter() override;
