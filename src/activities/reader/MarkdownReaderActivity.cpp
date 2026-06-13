@@ -5,8 +5,11 @@
 #include <HalStorage.h>
 #include <I18n.h>
 #include <Logging.h>
+#include <FrontmatterHeader.h>
+#include <FrontmatterParser.h>
 #include <Markdown.h>
 #include <MarkdownLayoutSink.h>
+#include <MarkdownMetaCache.h>
 #include <MarkdownPagesCache.h>
 #include <MarkdownStreamParser.h>
 #include <Memory.h>
@@ -39,11 +42,9 @@ void MarkdownReaderActivity::onEnter() {
   md->setupCacheDir();
 
   // Track current file as last opened and add to recents (mirrors TxtReaderActivity)
-  const auto& filePath = md->getPath();
-  const auto fileName = filePath.substr(filePath.rfind('/') + 1);
-  APP_STATE.openEpubPath = filePath;
+  APP_STATE.openEpubPath = md->getPath();
   APP_STATE.saveToFile();
-  RECENT_BOOKS.addBook(filePath, fileName, "", "");
+  addToRecentBooks();
 
   requestUpdate();
 }
@@ -126,6 +127,7 @@ bool MarkdownReaderActivity::initializeReader() {
       SETTINGS.screenMargin,
       static_cast<uint32_t>(sourceSize),
       sourceCrc32,
+      SETTINGS.language,
   };
 
   pagesCache = makeUniqueNoThrow<MarkdownPagesCache>(md->getCachePath());
@@ -179,8 +181,14 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
     renderer.ensureSdCardFontReady(cachedFontId, sourceBuf.get(), /*styleMask=*/0x0F);
   }
 
-  // Skip frontmatter
-  const size_t bodyOffset = MarkdownStreamParser::frontmatterEndOffset(sourceBuf.get(), sourceSize);
+  // Parse frontmatter into a heap-allocated RecipeMetadata (~310 bytes — exceeds
+  // 256-byte stack budget, per CLAUDE.md Resource Protocol rule 1).
+  auto meta = makeUniqueNoThrow<RecipeMetadata>();
+  if (!meta) {
+    LOG_ERR("MRA", "OOM: RecipeMetadata");
+    return false;
+  }
+  const size_t bodyOffset = FrontmatterParser::parse(sourceBuf.get(), sourceSize, *meta);
   const char* body = sourceBuf.get() + bodyOffset;
   const size_t bodySize = sourceSize - bodyOffset;
 
@@ -209,6 +217,15 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
                                 SETTINGS.paragraphAlignment, static_cast<uint16_t>(viewportW),
                                 static_cast<uint16_t>(viewportH), sink);
 
+  // Emit metadata header block before the body (PRD FR-10).
+  // The header text is baked into pages.bin with the current language — the
+  // language field in CacheKey ensures a language change triggers a rebuild.
+  if (meta->hasAny()) {
+    FrontmatterLabels labels{tr(STR_SERVINGS), tr(STR_PREP_TIME), tr(STR_COOK_TIME), tr(STR_TOTAL_TIME),
+                             tr(STR_TAGS)};
+    FrontmatterHeader::emit(layoutSink, *meta, labels);
+  }
+
   MarkdownStreamParser parser;
   const bool parseOk = parser.parse(body, bodySize, layoutSink) && layoutSink.finish() && !layoutSink.failed();
   if (!parseOk) {
@@ -219,6 +236,12 @@ bool MarkdownReaderActivity::buildPagesCache(const MarkdownPagesCache::CacheKey&
   if (!pagesCache->finalizeBuild()) {
     LOG_ERR("MRA", "Cache finalization failed");  // finalizeBuild cleaned up internally
     return false;
+  }
+
+  // Persist metadata to meta.bin after a successful finalize (FR-19).
+  // A write failure is non-fatal: the page cache is already complete.
+  if (!MarkdownMetaCache::write(md->getCachePath(), *meta)) {
+    LOG_ERR("MRA", "meta.bin write failed (non-fatal)");
   }
 
   return true;
@@ -373,6 +396,67 @@ void MarkdownReaderActivity::loadProgress() {
       LOG_DBG("MRA", "Loaded progress: page %d/%d", currentPage, totalPages);
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// addToRecentBooks — reads frontmatter from the first MAX_SCAN bytes and
+// registers the recipe with its title + servings/time summary (FR-13/14/15).
+// Falls back to the raw filename stem on any allocation failure.
+// ---------------------------------------------------------------------------
+
+void MarkdownReaderActivity::addToRecentBooks() {
+  const auto& filePath = md->getPath();
+
+  // Filename stem used as fallback title (keep consistent with TxtReaderActivity)
+  const auto fileName = filePath.substr(filePath.rfind('/') + 1);
+
+  const size_t fileSize = md->getFileSize();
+  const size_t scanBytes = std::min(FrontmatterParser::MAX_SCAN, fileSize);
+
+  // Heap-allocate the scan buffer (stack budget is 256 bytes — CLAUDE.md Rule 1)
+  auto buf = makeUniqueNoThrow<char[]>(scanBytes);
+  if (!buf) {
+    LOG_ERR("MRA", "OOM: addToRecentBooks scan buffer (%zu bytes)", scanBytes);
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  // Heap-allocate RecipeMetadata (~401 bytes — exceeds 256-byte stack budget)
+  auto meta = makeUniqueNoThrow<RecipeMetadata>();
+  if (!meta) {
+    LOG_ERR("MRA", "OOM: addToRecentBooks RecipeMetadata");
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  if (scanBytes > 0 && !md->readContent(reinterpret_cast<uint8_t*>(buf.get()), 0, scanBytes)) {
+    LOG_ERR("MRA", "addToRecentBooks: readContent failed");
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  // Parse frontmatter. Scanning only the first MAX_SCAN bytes is correct: the
+  // parser's own cap means any frontmatter block that extends past MAX_SCAN is
+  // treated as malformed and cleared, which is the desired behaviour.
+  FrontmatterParser::parse(buf.get(), scanBytes, *meta);
+
+  // Title: use frontmatter title when present; fall back to filename stem.
+  const char* title = (meta->title[0] != '\0') ? meta->title : fileName.c_str();
+
+  // Summary ("author" slot in RecentBooksStore): "<servings> · <total_time>",
+  // either field alone, or empty. Fixed buffers — no std::string (CLAUDE.md Rule 4).
+  char summary[32 + 3 + 32 + 1] = {};
+  const bool hasServings = meta->servings[0] != '\0';
+  const bool hasTime = meta->total_time[0] != '\0';
+  if (hasServings && hasTime) {
+    snprintf(summary, sizeof(summary), "%s \xC2\xB7 %s", meta->servings, meta->total_time);
+  } else if (hasServings) {
+    snprintf(summary, sizeof(summary), "%s", meta->servings);
+  } else if (hasTime) {
+    snprintf(summary, sizeof(summary), "%s", meta->total_time);
+  }
+
+  RECENT_BOOKS.addBook(filePath, title, summary, "");
 }
 
 // ---------------------------------------------------------------------------

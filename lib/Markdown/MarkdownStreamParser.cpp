@@ -6,6 +6,7 @@
 #include <memory>
 #include <new>
 
+#include "FrontmatterParser.h"
 #include "md4c/md4c.h"
 
 // ---------------------------------------------------------------------------
@@ -23,8 +24,8 @@ size_t MarkdownStreamParser::frontmatterEndOffset(const char* text, size_t size)
   if (pos >= size || text[pos] != '\n') return 0;
   ++pos;  // skip \n
 
-  // Scan for closing "---" line, within 2048 bytes total from start
-  const size_t limit = size < 2048 ? size : 2048;
+  // Scan for closing "---" line, within MAX_SCAN bytes total from start
+  const size_t limit = size < FrontmatterParser::MAX_SCAN ? size : FrontmatterParser::MAX_SCAN;
 
   while (pos < limit) {
     // Check if current line is exactly "---"
