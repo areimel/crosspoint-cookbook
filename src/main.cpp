@@ -27,6 +27,7 @@
 #include "activities/ActivityManager.h"
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
+#include "ExampleRecipe.generated.h"
 #include "fontIds.h"
 #include "images/LoadingIcon.h"
 #include "util/ButtonNavigator.h"
@@ -341,6 +342,22 @@ void setup() {
   }
 
   HalSystem::checkPanic();
+
+  // First-boot recipe provisioning (FR-17): only when /Recipes is absent —
+  // a user who deleted EXAMPLE.md from an existing /Recipes keeps it deleted.
+  if (!Storage.exists("/Recipes")) {
+    if (Storage.mkdir("/Recipes")) {
+      HalFile f;
+      if (Storage.openFileForWrite("MAIN", "/Recipes/EXAMPLE.md", f)) {
+        f.write(reinterpret_cast<const uint8_t*>(exampleRecipeMd), exampleRecipeMdSize);
+        // No explicit close — DESTRUCTOR_CLOSES_FILE=1 handles it at scope exit.
+      } else {
+        LOG_ERR("MAIN", "Failed to write /Recipes/EXAMPLE.md");
+      }
+    } else {
+      LOG_ERR("MAIN", "Failed to create /Recipes");
+    }
+  }
 
   SETTINGS.loadFromFile();
   APP_STATE.loadFromFile();
