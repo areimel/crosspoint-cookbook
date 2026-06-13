@@ -46,6 +46,7 @@ class MarkdownReaderActivity final : public Activity {
   void renderPage();
   void saveProgress() const;
   void loadProgress();
+  void addToRecentBooks();
 
  public:
   explicit MarkdownReaderActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, std::unique_ptr<Markdown> md)

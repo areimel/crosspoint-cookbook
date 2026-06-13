@@ -42,11 +42,9 @@ void MarkdownReaderActivity::onEnter() {
   md->setupCacheDir();
 
   // Track current file as last opened and add to recents (mirrors TxtReaderActivity)
-  const auto& filePath = md->getPath();
-  const auto fileName = filePath.substr(filePath.rfind('/') + 1);
-  APP_STATE.openEpubPath = filePath;
+  APP_STATE.openEpubPath = md->getPath();
   APP_STATE.saveToFile();
-  RECENT_BOOKS.addBook(filePath, fileName, "", "");
+  addToRecentBooks();
 
   requestUpdate();
 }
@@ -398,6 +396,67 @@ void MarkdownReaderActivity::loadProgress() {
       LOG_DBG("MRA", "Loaded progress: page %d/%d", currentPage, totalPages);
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// addToRecentBooks — reads frontmatter from the first MAX_SCAN bytes and
+// registers the recipe with its title + servings/time summary (FR-13/14/15).
+// Falls back to the raw filename stem on any allocation failure.
+// ---------------------------------------------------------------------------
+
+void MarkdownReaderActivity::addToRecentBooks() {
+  const auto& filePath = md->getPath();
+
+  // Filename stem used as fallback title (keep consistent with TxtReaderActivity)
+  const auto fileName = filePath.substr(filePath.rfind('/') + 1);
+
+  const size_t fileSize = md->getFileSize();
+  const size_t scanBytes = std::min(FrontmatterParser::MAX_SCAN, fileSize);
+
+  // Heap-allocate the scan buffer (stack budget is 256 bytes — CLAUDE.md Rule 1)
+  auto buf = makeUniqueNoThrow<char[]>(scanBytes);
+  if (!buf) {
+    LOG_ERR("MRA", "OOM: addToRecentBooks scan buffer (%zu bytes)", scanBytes);
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  // Heap-allocate RecipeMetadata (~401 bytes — exceeds 256-byte stack budget)
+  auto meta = makeUniqueNoThrow<RecipeMetadata>();
+  if (!meta) {
+    LOG_ERR("MRA", "OOM: addToRecentBooks RecipeMetadata");
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  if (scanBytes > 0 && !md->readContent(reinterpret_cast<uint8_t*>(buf.get()), 0, scanBytes)) {
+    LOG_ERR("MRA", "addToRecentBooks: readContent failed");
+    RECENT_BOOKS.addBook(filePath, fileName, "", "");
+    return;
+  }
+
+  // Parse frontmatter. Scanning only the first MAX_SCAN bytes is correct: the
+  // parser's own cap means any frontmatter block that extends past MAX_SCAN is
+  // treated as malformed and cleared, which is the desired behaviour.
+  FrontmatterParser::parse(buf.get(), scanBytes, *meta);
+
+  // Title: use frontmatter title when present; fall back to filename stem.
+  const char* title = (meta->title[0] != '\0') ? meta->title : fileName.c_str();
+
+  // Summary ("author" slot in RecentBooksStore): "<servings> · <total_time>",
+  // either field alone, or empty. Fixed buffers — no std::string (CLAUDE.md Rule 4).
+  char summary[32 + 3 + 32 + 1] = {};
+  const bool hasServings = meta->servings[0] != '\0';
+  const bool hasTime = meta->total_time[0] != '\0';
+  if (hasServings && hasTime) {
+    snprintf(summary, sizeof(summary), "%s \xC2\xB7 %s", meta->servings, meta->total_time);
+  } else if (hasServings) {
+    snprintf(summary, sizeof(summary), "%s", meta->servings);
+  } else if (hasTime) {
+    snprintf(summary, sizeof(summary), "%s", meta->total_time);
+  }
+
+  RECENT_BOOKS.addBook(filePath, title, summary, "");
 }
 
 // ---------------------------------------------------------------------------
