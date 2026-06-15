@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CrossPoint CookBook — Flasher</title>
+    <!-- Vendored locally (see flasher/vendor/) — not loaded from a CDN, by design.
+         This script writes firmware to the device, so the bundle is committed and
+         served locally rather than fetched from a third party at flash time. -->
+    <script type="module" src="./vendor/install-button.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
+      esp-web-install-button { display: inline-block; margin-top: 1rem; }
+      .hint { color: #555; font-size: 0.9rem; }
+      code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>CrossPoint CookBook Flasher</h1>
+    <p>Connect the Xteink X4 (ESP32-C3) via USB-C, then click <strong>Connect</strong> and pick its COM port.</p>
+    <p>This performs a full clean install: bootloader, partition table, and firmware are
+      erased and rewritten.</p>
+    <esp-web-install-button manifest="manifest.json"></esp-web-install-button>
+    <p class="hint">Requires Chrome, Edge, or Opera (Web Serial API). Firefox and Safari are
+      not supported. Served from <code>http://localhost</code>, which Web Serial treats as a
+      secure context — no HTTPS needed.</p>
+  </body>
+</html>
