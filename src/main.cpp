@@ -20,6 +20,7 @@
 
 #include "CrossPointSettings.h"
 #include "CrossPointState.h"
+#include "EmbeddedRecipes.generated.h"
 #include "MappedInputManager.h"
 #include "RecentBooksStore.h"
 #include "SdCardFontSystem.h"
@@ -27,7 +28,6 @@
 #include "activities/ActivityManager.h"
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
-#include "ExampleRecipe.generated.h"
 #include "fontIds.h"
 #include "images/LoadingIcon.h"
 #include "util/ButtonNavigator.h"
@@ -344,18 +344,25 @@ void setup() {
   HalSystem::checkPanic();
 
   // First-boot recipe provisioning (FR-17): only when /Recipes is absent —
-  // a user who deleted EXAMPLE.md from an existing /Recipes keeps it deleted.
+  // a user who deleted recipes from an existing /Recipes keeps them deleted.
+  // The starter recipes are embedded from recipes/ at build time
+  // (scripts/embed_recipes.py -> EmbeddedRecipes.generated.h).
   if (!Storage.exists("/Recipes")) {
-    if (Storage.mkdir("/Recipes")) {
+    // Create the category folders first, parents before children.
+    for (size_t i = 0; i < embeddedRecipeDirCount; ++i) {
+      if (!Storage.exists(embeddedRecipeDirs[i]) && !Storage.mkdir(embeddedRecipeDirs[i])) {
+        LOG_ERR("MAIN", "Failed to create %s", embeddedRecipeDirs[i]);
+      }
+    }
+    for (size_t i = 0; i < embeddedRecipeCount; ++i) {
+      const EmbeddedRecipe& r = embeddedRecipes[i];
       HalFile f;
-      if (Storage.openFileForWrite("MAIN", "/Recipes/EXAMPLE.md", f)) {
-        f.write(reinterpret_cast<const uint8_t*>(exampleRecipeMd), exampleRecipeMdSize);
+      if (Storage.openFileForWrite("MAIN", r.path, f)) {
+        f.write(reinterpret_cast<const uint8_t*>(r.data), r.size);
         // No explicit close — DESTRUCTOR_CLOSES_FILE=1 handles it at scope exit.
       } else {
-        LOG_ERR("MAIN", "Failed to write /Recipes/EXAMPLE.md");
+        LOG_ERR("MAIN", "Failed to write %s", r.path);
       }
-    } else {
-      LOG_ERR("MAIN", "Failed to create /Recipes");
     }
   }
 
