@@ -1,0 +1,472 @@
+Processing default (platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; board: esp32-c3-devkitm-1; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+Generated: src\network\html\FilesPageHtml.generated.h
+  Original: 200966 bytes
+  Minified: 197190 bytes (98.1%)
+  Compressed: 45388 bytes (22.6%)
+Generated: src\network\html\FontsPageHtml.generated.h
+  Original: 10944 bytes
+  Minified: 10776 bytes (98.5%)
+  Compressed: 3286 bytes (30.0%)
+Generated: src\network\html\HomePageHtml.generated.h
+  Original: 4315 bytes
+  Minified: 4059 bytes (94.1%)
+  Compressed: 1420 bytes (32.9%)
+Generated: src\network\html\SettingsPageHtml.generated.h
+  Original: 20707 bytes
+  Minified: 20594 bytes (99.5%)
+  Compressed: 5174 bytes (25.0%)
+Generated: src\network\html\js\jszip_minJs.generated.h
+  Original: 97630 bytes
+  Minified: 97630 bytes (100.0%)
+  Compressed: 28379 bytes (29.1%)
+embed_recipes.py: up to date, skipping.
+Language            Code  Own  Fallback  Unused  Data (B)
+------------------  ----  ---  --------  ------  --------
+English             EN    362  0         42      5996    
+Беларуская          BE    276  86        36      8229    
+Català              CA    356  6         42      7844    
+Valencià            CAV   356  6         42      7764    
+Čeština             CS    252  110       36      4982    
+Dansk               DA    280  82        36      4580    
+Deutsch             DE    356  6         42      6526    
+Español             ES    356  6         42      7231    
+Suomi               FI    250  112       36      4581    
+Français            FR    281  81        36      4732    
+עברית               HE    353  9         42      9160    
+Magyar              HU    276  86        36      5262    
+Italiano            IT    356  6         42      6827    
+Қазақша             KK    274  88        36      8331    
+Lietuvių            LT    276  86        36      3951    
+Nederlands          NL    280  82        36      4537    
+Polski              PL    333  29        42      6718    
+Português (Brasil)  PT    252  110       36      4404    
+Română              RO    280  82        36      5172    
+Русский             RU    357  5         42      11948   
+Slovenščina         SI    276  86        36      4881    
+Slovenčina          SK    356  6         42      7741    
+Svenska             SV    356  6         42      6911    
+Türkçe              TR    280  82        36      4860    
+Українська          UK    335  27        42      11639   
+Tiếng Việt          VI    356  6         42      7977    
+
+  Total: 362  |  Used in code: 320  |  Never used: 42
+  Flash: 172,784 B strings (deduped)  +  18,824 B offset tables  =  191,608 B
+
+  Stripping 42 unused string(s) from output.
+
+Code generation complete!
+  Languages: 26
+  String keys: 320
+CrossPoint build version: 0.1.0-dev-starter-content-df2b019
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32-c3-devkitm-1.html
+PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32-C3-DevKitM-1
+HARDWARE: ESP32C3 160MHz, 320KB RAM, 16MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-builtin, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.7 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
+ - tool-cppcheck @ 2.11.0+230717 
+ - tool-esptoolpy @ 5.1.2 
+ - toolchain-riscv32-esp @ 14.2.0+20251107
+*** WARNING: Windows Long Path Support is disabled ***
+*** Enable it for better performance: ***
+*** 1. Run as Administrator: gpedit.msc ***
+*** 2. Navigate to: Computer Configuration > Administrative Templates > System > Filesystem ***
+*** 3. Enable 'Enable Win32 long paths' ***
+*** OR run PowerShell as Admin: ***
+*** New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name 'LongPathsEnabled' -Value 1 -PropertyType DWORD -Force ***
+*** Restart required after enabling ***
+*** Applied include path shortening for 310 framework paths ***
+*** Path length reduced from 36414 to ~12946 characters ***
+*** Estimated savings: 22940 characters ***
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 76 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- BatteryMonitor @ 1.0.0
+|-- InputManager @ 1.1.0
+|-- EInkDisplay @ 1.0.0
+|-- SDCardManager @ 2.0.0
+|-- ArduinoJson @ 7.4.2
+|-- QRCode @ 0.0.1
+|-- PNGdec @ 1.1.6
+|-- JPEGDEC @ 1.2.7+sha.8628297
+|-- WebSockets @ 2.7.3
+|-- I18n
+|-- hal
+|-- Logging
+|-- Serialization
+|-- Epub
+|-- FsHelpers
+|-- Xtc
+|-- GfxRenderer
+|-- Markdown
+|-- Txt
+|-- Memory
+|-- Utf8
+|-- ESPmDNS @ 3.3.7
+|-- WiFi @ 3.3.7
+|-- DNSServer @ 3.3.7
+|-- ProgressMapping
+|-- MiniBidi
+|-- EpdFont
+|-- SPI @ 3.3.7
+|-- JsonParser
+|-- Networking @ 3.3.7
+|-- WebServer @ 3.3.7
+Building in release mode
+Compiling .pio\build\default\libde7\BatteryMonitor\BatteryMonitor.cpp.o
+Compiling .pio\build\default\liba02\InputManager\InputManager.cpp.o
+Compiling .pio\build\default\libe03\SPI\SPI.cpp.o
+Compiling .pio\build\default\lib253\EInkDisplay\EInkDisplay.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatDbg.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatFile.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatFilePrint.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatFileWrite.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatFormatter.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatName.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatPartition.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\ExFatLib\ExFatVolume.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatDbg.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatFile.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatFileLFN.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatFilePrint.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatFileSFN.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatFormatter.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatName.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatPartition.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FatLib\FatVolume.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FreeStack.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FsLib\FsFile.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FsLib\FsNew.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\FsLib\FsVolume.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\MinimumSerial.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\PioSdio\PioSdioCard.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdCardInfo.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdSpiCard\SdSpiCard.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdSpiCard\SpiDriver\SdSpiChipSelect.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdSpiCard\SpiDriver\SdSpiDue.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdSpiCard\SpiDriver\SdSpiSTM32Core.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\SdSpiCard\SpiDriver\SdSpiTeensy3.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\SdCard\TeensySdio\TeensySdio.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FmtNumber.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FsCache.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FsDateTime.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FsName.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FsStructs.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\FsUtf.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\PrintBasic.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\common\upcase.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\iostream\StdioStream.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\iostream\StreamBaseClass.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\iostream\istream.cpp.o
+Compiling .pio\build\default\lib9c1\SdFat\iostream\ostream.cpp.o
+Compiling .pio\build\default\lib08e\SDCardManager\SDCardManager.cpp.o
+Compiling .pio\build\default\lib395\QRCode\qrcode.c.o
+Compiling .pio\build\default\libb37\PNGdec\PNGdec.cpp.o
+Compiling .pio\build\default\libb37\PNGdec\adler32.c.o
+Compiling .pio\build\default\libb37\PNGdec\crc32.c.o
+Compiling .pio\build\default\libb37\PNGdec\infback.c.o
+Compiling .pio\build\default\libb37\PNGdec\inffast.c.o
+Compiling .pio\build\default\libb37\PNGdec\inflate.c.o
+Compiling .pio\build\default\libb37\PNGdec\inftrees.c.o
+Compiling .pio\build\default\libb37\PNGdec\s3_simd_rgb565.S.o
+Compiling .pio\build\default\libb37\PNGdec\zutil.c.o
+Compiling .pio\build\default\lib9ff\FS\FS.cpp.o
+Compiling .pio\build\default\lib9ff\FS\vfs_api.cpp.o
+Compiling .pio\build\default\lib04f\JPEGDEC\JPEGDEC.cpp.o
+Compiling .pio\build\default\lib04f\JPEGDEC\s3_simd_420.S.o
+Compiling .pio\build\default\lib04f\JPEGDEC\s3_simd_444.S.o
+Compiling .pio\build\default\lib04f\JPEGDEC\s3_simd_dequant.S.o
+Compiling .pio\build\default\lib5fc\Network\NetworkClient.cpp.o
+Compiling .pio\build\default\lib5fc\Network\NetworkEvents.cpp.o
+Compiling .pio\build\default\lib5fc\Network\NetworkInterface.cpp.o
+Compiling .pio\build\default\lib5fc\Network\NetworkManager.cpp.o
+Compiling .pio\build\default\lib5fc\Network\NetworkServer.cpp.o
+Compiling .pio\build\default\lib5fc\Network\NetworkUdp.cpp.o
+Compiling .pio\build\default\lib97a\Ethernet\ETH.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\AP.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\STA.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFi.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFiAP.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFiGeneric.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFiMulti.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFiSTA.cpp.o
+Compiling .pio\build\default\lib16f\WiFi\WiFiScan.cpp.o
+Compiling .pio\build\default\liba1c\NetworkClientSecure\NetworkClientSecure.cpp.o
+Compiling .pio\build\default\liba1c\NetworkClientSecure\ssl_client.cpp.o
+Compiling .pio\build\default\lib017\WebSockets\SocketIOclient.cpp.o
+Compiling .pio\build\default\lib017\WebSockets\WebSockets.cpp.o
+Compiling .pio\build\default\lib017\WebSockets\WebSocketsClient.cpp.o
+Compiling .pio\build\default\lib017\WebSockets\WebSocketsServer.cpp.o
+Compiling .pio\build\default\lib017\WebSockets\libb64\cdecode.c.o
+Compiling .pio\build\default\lib017\WebSockets\libb64\cencode.c.o
+Compiling .pio\build\default\lib017\WebSockets\libsha1\libsha1.c.o
+Compiling .pio\build\default\libb9c\I18n\I18n.cpp.o
+Compiling .pio\build\default\libb9c\I18n\I18nStrings.cpp.o
+Compiling .pio\build\default\lib3a2\Logging\Logging.cpp.o
+Compiling .pio\build\default\lib987\Wire\Wire.cpp.o
+Compiling .pio\build\default\liba07\Preferences\Preferences.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalClock.cpp.o
+.pio/libdeps/default/WebSockets/src/WebSocketsClient.cpp: In member function 'void WebSocketsClient::clientDisconnect(WSclient_t*, const char*)':
+.pio/libdeps/default/WebSockets/src/WebSocketsClient.cpp:573:31: warning: 'virtual void NetworkClient::flush()' is deprecated: Use clear() instead. [-Wdeprecated-declarations]
+  573 |             client->tcp->flush();
+      |             ~~~~~~~~~~~~~~~~~~^~
+In file included from C:/Users/Alec/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/Network.h:12,
+                 from C:/Users/Alec/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiGeneric.h:44,
+                 from C:/Users/Alec/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiSTA.h:30,
+                 from C:/Users/Alec/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFi.h:34,
+                 from .pio/libdeps/default/WebSockets/src/WebSockets.h:236,
+                 from .pio/libdeps/default/WebSockets/src/WebSocketsClient.cpp:25:
+C:/Users/Alec/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkClient.h:61:8: note: declared here
+   61 |   void flush();  // Print::flush tx
+      |        ^~~~~
+Compiling .pio\build\default\lib3a8\hal\HalDisplay.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalGPIO.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalPowerManager.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalStorage.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalSystem.cpp.o
+Compiling .pio\build\default\lib3a8\hal\HalTiltSensor.cpp.o
+Compiling .pio\build\default\libdaa\Serialization\ObfuscationUtils.cpp.o
+Compiling .pio\build\default\libd1b\FsHelpers\FsHelpers.cpp.o
+Compiling .pio\build\default\lib641\Utf8\Utf8.cpp.o
+Compiling .pio\build\default\lib849\uzlib\tinflate.c.o
+Compiling .pio\build\default\lib705\InflateReader\InflateReader.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\EpdFont.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\EpdFontFamily.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\FontDecompressor.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\SdCardFont.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\SdCardFontManager.cpp.o
+Compiling .pio\build\default\libf73\EpdFont\SdCardFontRegistry.cpp.o
+Compiling .pio\build\default\lib93c\MiniBidi\BidiUtils.cpp.o
+Compiling .pio\build\default\lib93c\MiniBidi\minibidi.c.o
+Compiling .pio\build\default\lib2ca\GfxRenderer\Bitmap.cpp.o
+Compiling .pio\build\default\lib2ca\GfxRenderer\BitmapHelpers.cpp.o
+Compiling .pio\build\default\lib2ca\GfxRenderer\FontCacheManager.cpp.o
+Compiling .pio\build\default\lib2ca\GfxRenderer\GfxRenderer.cpp.o
+Compiling .pio\build\default\libf7c\ZipFile\ZipFile.cpp.o
+Compiling .pio\build\default\lib397\expat\xmlparse.c.o
+Compiling .pio\build\default\lib397\expat\xmlrole.c.o
+Compiling .pio\build\default\lib397\expat\xmltok.c.o
+Compiling .pio\build\default\lib9dc\JpegToBmpConverter\JpegToBmpConverter.cpp.o
+Compiling .pio\build\default\libd37\PngToBmpConverter\PngToBmpConverter.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\BookMetadataCache.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\Page.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\ParsedText.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\Section.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\blocks\ImageBlock.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\blocks\TextBlock.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\converters\ImageDecoderFactory.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\converters\ImageToFramebufferDecoder.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\converters\JpegToFramebufferConverter.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\converters\PngToFramebufferConverter.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\css\CssParser.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\htmlEntities.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\hyphenation\HyphenationCommon.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\hyphenation\Hyphenator.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\hyphenation\LanguageRegistry.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\hyphenation\LiangHyphenation.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\parsers\ChapterHtmlSlimParser.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\parsers\ContainerParser.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\parsers\ContentOpfParser.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\parsers\TocNavParser.cpp.o
+Compiling .pio\build\default\libe03\Epub\Epub\parsers\TocNcxParser.cpp.o
+Compiling .pio\build\default\libf47\Xtc\Xtc.cpp.o
+Compiling .pio\build\default\libf47\Xtc\Xtc\XtcParser.cpp.o
+Compiling .pio\build\default\libce3\Markdown\FrontmatterHeader.cpp.o
+Compiling .pio\build\default\libce3\Markdown\FrontmatterParser.cpp.o
+Compiling .pio\build\default\libce3\Markdown\Markdown.cpp.o
+Compiling .pio\build\default\libce3\Markdown\MarkdownLayoutSink.cpp.o
+Compiling .pio\build\default\libce3\Markdown\MarkdownMetaCache.cpp.o
+Compiling .pio\build\default\libce3\Markdown\MarkdownPagesCache.cpp.o
+Compiling .pio\build\default\libce3\Markdown\MarkdownStreamParser.cpp.o
+Compiling .pio\build\default\libce3\Markdown\md4c\md4c.c.o
+Compiling .pio\build\default\libb1c\Txt\Txt.cpp.o
+Compiling .pio\build\default\lib4b7\ESPmDNS\ESPmDNS.cpp.o
+Compiling .pio\build\default\lib7fb\AsyncUDP\AsyncUDP.cpp.o
+Compiling .pio\build\default\lib7ac\DNSServer\DNSServer.cpp.o
+Compiling .pio\build\default\libef3\ProgressMapping\ChapterXPathResolver.cpp.o
+Compiling .pio\build\default\libef3\ProgressMapping\ProgressMapper.cpp.o
+Compiling .pio\build\default\lib8b7\JsonParser\ReleaseJsonParser.cpp.o
+Compiling .pio\build\default\lib8b7\JsonParser\StreamingJsonParser.cpp.o
+Compiling .pio\build\default\lib421\Hash\PBKDF2_HMACBuilder.cpp.o
+Compiling .pio\build\default\lib421\Hash\SHA1Builder.cpp.o
+Compiling .pio\build\default\lib421\Hash\SHA2Builder.cpp.o
+Compiling .pio\build\default\lib421\Hash\SHA3Builder.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\Parsing.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\WebServer.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\detail\mimetable.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\middleware\AuthenticationMiddleware.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\middleware\CorsMiddleware.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\middleware\LoggingMiddleware.cpp.o
+Compiling .pio\build\default\libd3a\WebServer\middleware\MiddlewareChain.cpp.o
+Compiling .pio\build\default\src\CrossPointSettings.cpp.o
+Compiling .pio\build\default\src\CrossPointState.cpp.o
+Compiling .pio\build\default\src\FontInstaller.cpp.o
+Compiling .pio\build\default\src\JsonSettingsIO.cpp.o
+Compiling .pio\build\default\src\MappedInputManager.cpp.o
+Compiling .pio\build\default\src\RecentBooksStore.cpp.o
+Compiling .pio\build\default\src\SdCardFontSystem.cpp.o
+Compiling .pio\build\default\src\WifiCredentialStore.cpp.o
+Compiling .pio\build\default\src\activities\Activity.cpp.o
+Compiling .pio\build\default\src\activities\ActivityManager.cpp.o
+Compiling .pio\build\default\src\activities\boot_sleep\BootActivity.cpp.o
+Compiling .pio\build\default\src\activities\boot_sleep\SleepActivity.cpp.o
+Compiling .pio\build\default\src\activities\home\CrashActivity.cpp.o
+Compiling .pio\build\default\src\activities\home\FileBrowserActivity.cpp.o
+Compiling .pio\build\default\src\activities\home\HomeActivity.cpp.o
+Compiling .pio\build\default\src\activities\home\RecentBooksActivity.cpp.o
+Compiling .pio\build\default\src\activities\network\CalibreConnectActivity.cpp.o
+Compiling .pio\build\default\src\activities\network\CrossPointWebServerActivity.cpp.o
+Compiling .pio\build\default\src\activities\network\NetworkModeSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\network\WifiSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderBookmarksActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderChapterSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderFootnotesActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderMenuActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\EpubReaderPercentSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\MarkdownReaderActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\QrDisplayActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\ReaderActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\TxtReaderActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\XtcReaderActivity.cpp.o
+Compiling .pio\build\default\src\activities\reader\XtcReaderChapterSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\ButtonRemapActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\ClearCacheActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\ClockOffsetActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\ClockSyncActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\FontDownloadActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\FontSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\LanguageSelectActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\OtaUpdateActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\SdFirmwareUpdateActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\SettingsActivity.cpp.o
+Compiling .pio\build\default\src\activities\settings\StatusBarSettingsActivity.cpp.o
+Compiling .pio\build\default\src\activities\util\BmpViewerActivity.cpp.o
+Compiling .pio\build\default\src\activities\util\ConfirmationActivity.cpp.o
+Compiling .pio\build\default\src\activities\util\FullScreenMessageActivity.cpp.o
+Compiling .pio\build\default\src\activities\util\IntervalSelectionActivity.cpp.o
+Compiling .pio\build\default\src\activities\util\KeyboardEntryActivity.cpp.o
+Compiling .pio\build\default\src\components\UITheme.cpp.o
+Compiling .pio\build\default\src\components\themes\BaseTheme.cpp.o
+Compiling .pio\build\default\src\components\themes\lyra\Lyra3CoversTheme.cpp.o
+Compiling .pio\build\default\src\components\themes\lyra\LyraTheme.cpp.o
+Compiling .pio\build\default\src\components\themes\roundedraff\RoundedRaffTheme.cpp.o
+Compiling .pio\build\default\src\main.cpp.o
+Compiling .pio\build\default\src\network\CrossPointWebServer.cpp.o
+Compiling .pio\build\default\src\network\FirmwareFlasher.cpp.o
+Compiling .pio\build\default\src\network\HttpDownloader.cpp.o
+Compiling .pio\build\default\src\network\OtaBootSwitch.cpp.o
+Compiling .pio\build\default\src\network\OtaUpdater.cpp.o
+Compiling .pio\build\default\src\network\WebDAVHandler.cpp.o
+Compiling .pio\build\default\src\platform\skip_efuse_blk_check.c.o
+Compiling .pio\build\default\src\util\BookCacheUtils.cpp.o
+Compiling .pio\build\default\src\util\BookmarkUtil.cpp.o
+Compiling .pio\build\default\src\util\ButtonNavigator.cpp.o
+Compiling .pio\build\default\src\util\QrUtils.cpp.o
+Compiling .pio\build\default\src\util\ScreenshotUtil.cpp.o
+Compiling .pio\build\default\src\util\StringUtils.cpp.o
+Compiling .pio\build\default\src\util\UrlUtils.cpp.o
+Retrieved `.pio\build\default\bootloader.bin' from cache
+Retrieved `.pio\build\default\partitions.bin' from cache
+Compiling .pio\build\default\FrameworkArduino\ColorFormat.c.o
+Compiling .pio\build\default\FrameworkArduino\Esp.cpp.o
+Compiling .pio\build\default\FrameworkArduino\FirmwareMSC.cpp.o
+Compiling .pio\build\default\FrameworkArduino\FunctionalInterrupt.cpp.o
+Compiling .pio\build\default\FrameworkArduino\HEXBuilder.cpp.o
+Compiling .pio\build\default\FrameworkArduino\HWCDC.cpp.o
+Compiling .pio\build\default\FrameworkArduino\HardwareSerial.cpp.o
+Compiling .pio\build\default\FrameworkArduino\HashBuilder.cpp.o
+Compiling .pio\build\default\FrameworkArduino\IPAddress.cpp.o
+Compiling .pio\build\default\FrameworkArduino\MD5Builder.cpp.o
+Compiling .pio\build\default\FrameworkArduino\MacAddress.cpp.o
+Compiling .pio\build\default\FrameworkArduino\Print.cpp.o
+Compiling .pio\build\default\FrameworkArduino\Stream.cpp.o
+Compiling .pio\build\default\FrameworkArduino\StreamString.cpp.o
+Compiling .pio\build\default\FrameworkArduino\Tone.cpp.o
+Compiling .pio\build\default\FrameworkArduino\USB.cpp.o
+Compiling .pio\build\default\FrameworkArduino\USBCDC.cpp.o
+Compiling .pio\build\default\FrameworkArduino\USBMSC.cpp.o
+Compiling .pio\build\default\FrameworkArduino\WMath.cpp.o
+Compiling .pio\build\default\FrameworkArduino\WString.cpp.o
+Compiling .pio\build\default\FrameworkArduino\base64.cpp.o
+Compiling .pio\build\default\FrameworkArduino\cbuf.cpp.o
+Compiling .pio\build\default\FrameworkArduino\chip-debug-report.cpp.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-adc.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-bt.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-cpu.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-dac.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-gpio.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-hosted.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-i2c-ng.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-i2c-slave.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-i2c.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-ledc.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-log-wrapper.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-matrix.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-misc.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-periman.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-psram.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-rgb-led.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-rmt.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-sigmadelta.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-spi.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-time.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-timer.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-tinyusb.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-touch-ng.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-touch.c.o
+Compiling .pio\build\default\FrameworkArduino\esp32-hal-uart.c.o
+Compiling .pio\build\default\FrameworkArduino\firmware_msc_fat.c.o
+Compiling .pio\build\default\FrameworkArduino\freertos_stats.cpp.o
+Compiling .pio\build\default\FrameworkArduino\idf_openthread_mpool_wrapper.c.o
+Compiling .pio\build\default\FrameworkArduino\libb64\cdecode.c.o
+Compiling .pio\build\default\FrameworkArduino\libb64\cencode.c.o
+Compiling .pio\build\default\FrameworkArduino\main.cpp.o
+Compiling .pio\build\default\FrameworkArduino\stdlib_noniso.c.o
+Compiling .pio\build\default\FrameworkArduino\wiring_pulse.c.o
+Compiling .pio\build\default\FrameworkArduino\wiring_shift.c.o
+Archiving .pio\build\default\libFrameworkArduino.a
+Linking .pio\build\default\firmware.elf
+                            Memory Type Usage Summary                             
+┌─────────────────────┬──────────────┬──────────┬────────────────┬───────────────┐
+│ Memory Type/Section │ Used [bytes] │ Used [%] │ Remain [bytes] │ Total [bytes] │
+├─────────────────────┼──────────────┼──────────┼────────────────┼───────────────┤
+│ Flash Data          │      3490772 │          │                │               │
+│    .rodata          │      3477664 │          │                │               │
+│    .eh_frame        │        12852 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ Flash Code          │      1686202 │          │                │               │
+│    .text            │      1686202 │          │                │               │
+│ DRAM                │       167549 │    52.15 │         153747 │        321296 │
+│    .bss             │        84136 │    26.19 │                │               │
+│    .text            │        66724 │    20.77 │                │               │
+│    .data            │        16689 │     5.19 │                │               │
+│ RTC SLOW            │         5540 │    67.63 │           2652 │          8192 │
+│    .rtc_noinit      │         5520 │    67.38 │                │               │
+│    .text            │           20 │     0.24 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 5260407 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
+Retrieving maximum program size .pio\build\default\firmware.elf
+Checking size .pio\build\default\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [===       ]  30.8% (used 100828 bytes from 327680 bytes)
+Flash: [========  ]  80.1% (used 5247279 bytes from 6553600 bytes)
+Building .pio\build\default\firmware.bin
+esptool v5.1.2
+Creating ESP32C3 image...
+Merged 2 ELF sections.
+Successfully created ESP32C3 image.
+======================== [SUCCESS] Took 1114.15 seconds ========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+default        SUCCESS   00:18:34.152
+========================= 1 succeeded in 00:18:34.152 =========================
